@@ -1,5 +1,7 @@
 *main.cpython*
 *.pyc
+__pycache__/
+.venv/
 # Terraform
 .terraform/
 *.tfstate
