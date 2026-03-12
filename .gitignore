@@ -1,4 +1,5 @@
 *main.cpython*
+*.pyc
 # Terraform
 .terraform/
 *.tfstate
