@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-import random
+from llm_client import run_llm
 
 app = FastAPI()
 
@@ -13,14 +13,7 @@ def health():
 
 @app.post("/infer")
 def infer(request: PromptRequest):
-
-    fake_responses = [
-        "DevOps combines software development and IT operations.",
-        "DevOps enables faster software delivery through automation.",
-        "DevOps improves collaboration between development and operations teams."
-    ]
-
     return {
         "prompt": request.prompt,
-        "response": random.choice(fake_responses)
+        "response": run_llm(request.prompt)
     }
