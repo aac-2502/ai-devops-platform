@@ -41,5 +41,5 @@ Typical engagements range between **$15k and $30k**, depending on scope and envi
 
 If your organization is exploring internal AI platforms, feel free to reach out.
 
-Email: pepe@mail.com
+Email: hello@promykon.com
 LinkedIn: https://linkedin.com/in/your-profile
