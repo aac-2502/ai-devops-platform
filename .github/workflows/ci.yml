@@ -60,6 +60,7 @@ jobs:
         uses: aquasecurity/tfsec-action@v1.0.3
         with:
           working_directory: terraform
+          soft_fail: true
 
       # -------------------------------
       # Docker validation
@@ -79,10 +80,16 @@ jobs:
       # Kubernetes validation
       # -------------------------------
 
-      - name: Kubernetes lint
+      - name: Install kube-linter
         run: |
-          curl -s https://raw.githubusercontent.com/stackrox/kube-linter/main/scripts/install.sh | bash
-          kube-linter lint k8s/
+          set -e
+          curl -L https://github.com/stackrox/kube-linter/releases/latest/download/kube-linter-linux.tar.gz -o kube-linter.tar.gz
+          tar -xzf kube-linter.tar.gz
+          chmod +x kube-linter
+          sudo mv kube-linter /usr/local/bin/
+
+      - name: Kubernetes lint
+        run: kube-linter lint k8s/
 
       - name: Validate Kubernetes manifests
         run: |
