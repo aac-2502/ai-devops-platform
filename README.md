@@ -5,13 +5,14 @@ Minimal AI + DevOps starter project with:
 - basic Kubernetes manifests (Deployment, Service, HPA)
 - Terraform AWS VPC baseline
 - Prometheus manifest for in-cluster scraping
+- GitHub Actions CI for syntax/build/infra checks
 
 ## Current Scope
 
 This repository is an MVP baseline and does not yet include:
 - real external LLM provider integration
 - full EKS provisioning
-- complete CI/CD pipelines
+- production-grade CD rollout strategy
 
 ## Project Structure
 
@@ -19,7 +20,8 @@ This repository is an MVP baseline and does not yet include:
 api/
 	main.py
 	llm_client.py
-	vector_story.py
+	llm_gateway.py
+	vector_store.py
 	requirements.txt
 docker/
 	Dockerfile
@@ -34,6 +36,9 @@ terraform/
 	variables.tf
 scripts/
 	deploy.sh
+.github/workflows/
+	ci.yml
+	build-image.yml
 ```
 
 ## Tech Stack
@@ -106,4 +111,5 @@ terraform -chdir=terraform plan
 ## Notes
 
 - `api/llm_client.py` currently returns mock responses.
-- `api/vector_story.py` is an experimental local vector utility (ChromaDB), not wired into the FastAPI endpoint.
+- `api/vector_store.py` is an experimental local vector utility (ChromaDB), not wired into the FastAPI endpoint.
+- `api/llm_gateway.py` is prepared for external LLM integration and currently not called by `api/main.py`.
