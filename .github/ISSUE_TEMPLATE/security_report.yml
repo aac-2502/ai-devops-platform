@@ -1,0 +1,22 @@
+name: Security report
+description: Report a potential security issue
+labels: ["type:security"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not post sensitive exploit details in public issues.
+        Prefer following SECURITY.md for private disclosure.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: High-level description of the issue
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Potential impact
+    validations:
+      required: true
