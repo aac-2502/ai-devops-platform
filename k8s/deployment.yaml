@@ -16,14 +16,17 @@ spec:
     spec:
       containers:
         - name: ai-api
-          image: ai-devops-platform:latest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8000
+          image: ai-devops-platform:v1.0.0
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+
           resources:
             requests:
-              cpu: "100m"
-              memory: "128Mi"
+              cpu: "200m"
+              memory: "256Mi"
             limits:
               cpu: "500m"
               memory: "512Mi"
