@@ -2,60 +2,57 @@ name: AI DevOps Platform CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v4
 
-    - uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: 3.12
 
-    - name: Setup Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: 3.12
+      - name: Install dependencies
+        run: |
+          pip install -r api/requirements.txt
+          pip install pytest
 
-    - name: Install dependencies
-      run: |
-        pip install -r api/requirements.txt
-        pip install pytest
+      - name: Validate Python syntax
+        run: |
+          python -m py_compile api/main.py api/llm_client.py api/llm_gateway.py api/vector_store.py
 
-    - name: Validate Python syntax
-      run: |
-        python -m py_compile api/main.py api/llm_client.py api/llm_gateway.py api/vector_store.py
+      - name: Run API tests
+        run: |
+          pytest -q
 
-    - name: Run API tests
-      run: |
-        pytest -q
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
+      - name: Validate Terraform
+        run: |
+          terraform -chdir=terraform init -backend=false
+          terraform -chdir=terraform validate
 
-    - name: Validate Terraform
-      run: |
-        terraform -chdir=terraform init -backend=false
-        terraform -chdir=terraform validate
+      - name: Validate Docker Compose config
+        run: |
+          docker compose config >/dev/null
 
-    - name: Validate Docker Compose config
-      run: |
-        docker compose config >/dev/null
+      - name: Validate Kubernetes manifests
+        run: |
+          curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | tar xz
 
-    - name: Validate Kubernetes manifests
-      run: |
-        curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
-          | tar xz
-
-        ./kubeconform \
-          -summary \
-          -strict \
-          -ignore-missing-schemas \
-          k8s/
+          ./kubeconform \
+            -summary \
+            -strict \
+            -ignore-missing-schemas \
+            k8s/
