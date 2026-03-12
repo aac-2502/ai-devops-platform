@@ -48,3 +48,8 @@ jobs:
     - name: Validate Docker Compose config
       run: |
         docker compose config >/dev/null
+
+    - name: Validate Kubernetes manifests
+      uses: yannh/kubeconform-action@v0.6.0
+      with:
+        files: "k8s"
