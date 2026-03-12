@@ -1,1 +1,14 @@
 *main.cpython*
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+
+# Sensitive variables
+*.tfvars
+*.tfvars.json
+
+# CLI configs
+terraform.rc
+.terraformrc
