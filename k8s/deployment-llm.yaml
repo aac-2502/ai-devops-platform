@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-server
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: llm-server
+  template:
+    metadata:
+      labels:
+        app: llm-server
+    spec:
+      containers:
+      - name: llm
+        image: vllm/vllm-openai:latest
+        args:
+          - "--model"
+          - "meta-llama/Llama-3-8B-Instruct"
+        ports:
+        - containerPort: 8000
