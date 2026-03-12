@@ -1,8 +1,9 @@
 #!/bin/bash
+set -euo pipefail
 
 echo "Building container"
 
-docker build -t ai-devops-platform .
+docker build -f docker/Dockerfile -t ai-devops-platform .
 
 echo "Deploying to Kubernetes"
 
