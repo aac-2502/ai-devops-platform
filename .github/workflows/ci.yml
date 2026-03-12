@@ -2,60 +2,102 @@ name: AI DevOps Platform CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
+      - uses: actions/checkout@v4
 
-    - uses: actions/checkout@v4
+      # -------------------------------
+      # Python setup
+      # -------------------------------
 
-    - name: Setup Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: 3.12
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: "3.12"
+          cache: "pip"
 
-    - name: Install dependencies
-      run: |
-        pip install -r api/requirements.txt
-        pip install pytest
+      - name: Install dependencies
+        run: |
+          pip install -r api/requirements.txt
+          pip install pytest
 
-    - name: Validate Python syntax
-      run: |
-        python -m py_compile api/main.py api/llm_client.py api/llm_gateway.py api/vector_store.py
+      - name: Validate Python syntax
+        run: |
+          python -m py_compile \
+            api/main.py \
+            api/llm_client.py \
+            api/llm_gateway.py \
+            api/vector_store.py
 
-    - name: Run API tests
-      run: |
-        pytest -q
+      - name: Run API tests
+        run: |
+          pytest -q
 
-    - name: Setup Terraform
-      uses: hashicorp/setup-terraform@v3
+      # -------------------------------
+      # Terraform validation
+      # -------------------------------
 
-    - name: Validate Terraform
-      run: |
-        terraform -chdir=terraform init -backend=false
-        terraform -chdir=terraform validate
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
 
-    - name: Validate Docker Compose config
-      run: |
-        docker compose config >/dev/null
+      - name: Validate Terraform
+        run: |
+          terraform -chdir=terraform init -backend=false
+          terraform -chdir=terraform validate
 
-    - name: Validate Kubernetes manifests
-      run: |
-        curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
-          | tar xz
+      - name: Terraform security scan
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          working_directory: terraform
+          soft_fail: true
 
-        ./kubeconform \
-          -summary \
-          -strict \
-          -ignore-missing-schemas \
-          k8s/
+      # -------------------------------
+      # Docker validation
+      # -------------------------------
+
+      - name: Validate Docker Compose config
+        run: |
+          docker compose config >/dev/null
+
+      - name: Docker security scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+
+      # -------------------------------
+      # Kubernetes validation
+      # -------------------------------
+
+      - name: Install kube-linter
+        run: |
+          set -e
+          curl -L https://github.com/stackrox/kube-linter/releases/latest/download/kube-linter-linux.tar.gz -o kube-linter.tar.gz
+          tar -xzf kube-linter.tar.gz
+          chmod +x kube-linter
+          sudo mv kube-linter /usr/local/bin/
+
+      - name: Kubernetes lint
+        run: kube-linter lint k8s/
+
+      - name: Validate Kubernetes manifests
+        run: |
+          curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+            | tar xz
+
+          ./kubeconform \
+            -summary \
+            -strict \
+            -ignore-missing-schemas \
+            k8s/

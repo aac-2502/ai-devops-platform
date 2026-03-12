@@ -9,7 +9,7 @@ Security updates are provided for the latest minor release.
 Please do not open public issues for security vulnerabilities.
 
 Report security issues by email to:
-- `security@example.com`
+- `hello@promykon.com`
 
 Include:
 - description of the vulnerability

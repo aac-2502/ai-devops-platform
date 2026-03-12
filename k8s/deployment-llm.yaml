@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: llm-server
+  labels:
+    app: llm-server
 spec:
   replicas: 1
   selector:
@@ -13,10 +15,25 @@ spec:
         app: llm-server
     spec:
       containers:
-      - name: llm
-        image: vllm/vllm-openai:latest
-        args:
-          - "--model"
-          - "meta-llama/Llama-3-8B-Instruct"
-        ports:
-        - containerPort: 8000
+        - name: llm
+          image: vllm/vllm-openai:v0.4.2
+
+          args:
+            - "--model"
+            - "meta-llama/Llama-3-8B-Instruct"
+
+          ports:
+            - containerPort: 8000
+
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: "4Gi"
+            limits:
+              cpu: "2"
+              memory: "8Gi"
