@@ -50,6 +50,12 @@ jobs:
         docker compose config >/dev/null
 
     - name: Validate Kubernetes manifests
-      uses: yannh/kubeconform-action@v0.6.0
-      with:
-        files: "k8s"
+      run: |
+        curl -sL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz \
+          | tar xz
+
+        ./kubeconform \
+          -summary \
+          -strict \
+          -ignore-missing-schemas \
+          k8s/
