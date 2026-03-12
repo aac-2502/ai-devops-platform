@@ -2,6 +2,8 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ai-api
+  labels:
+    app: ai-api
 spec:
   replicas: 2
   selector:
@@ -13,7 +15,27 @@ spec:
         app: ai-api
     spec:
       containers:
-      - name: ai-api
-        image: ai-devops-platform:latest
-        ports:
-        - containerPort: 8000
+        - name: ai-api
+          image: ai-devops-platform:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
