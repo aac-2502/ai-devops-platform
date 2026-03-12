@@ -1,67 +1,109 @@
 # AI DevOps Platform
 
-A reference architecture for deploying AI-powered applications using modern DevOps practices.
+Minimal AI + DevOps starter project with:
+- a FastAPI inference endpoint (mock LLM responses)
+- basic Kubernetes manifests (Deployment, Service, HPA)
+- Terraform AWS VPC baseline
+- Prometheus manifest for in-cluster scraping
 
-This repository demonstrates how to build and deploy scalable AI services using containerized infrastructure, Kubernetes, and Infrastructure as Code.
+## Current Scope
 
----
+This repository is an MVP baseline and does not yet include:
+- real external LLM provider integration
+- full EKS provisioning
+- complete CI/CD pipelines
 
-## Architecture
+## Project Structure
 
-User
-│
-API Gateway
-│
-FastAPI API
-│
-LLM Inference Service
-│
-Vector Database
-│
-External APIs
-
----
+```
+api/
+	main.py
+	llm_client.py
+	vector_story.py
+	requirements.txt
+docker/
+	Dockerfile
+k8s/
+	deployment.yaml
+	service.yaml
+	hpa.yaml
+observability/
+	prometheus.yaml
+terraform/
+	main.tf
+	variables.tf
+scripts/
+	deploy.sh
+```
 
 ## Tech Stack
 
-Python  
-FastAPI  
-Docker  
-Kubernetes  
-Terraform  
-AWS EKS  
-Prometheus / Grafana  
+- Python 3.10+
+- FastAPI + Uvicorn
+- Docker
+- Kubernetes manifests
+- Terraform (AWS provider)
+- Prometheus
 
----
+## Run Locally (API)
 
-## Features
+From the repository root:
 
-• containerized AI services  
-• scalable LLM inference API  
-• vector database integration  
-• Kubernetes autoscaling  
-• infrastructure as code  
-• observability with Prometheus  
-• CI/CD ready architecture  
+```bash
+cd api
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
 
----
+Health check:
 
-## Deployment
+```bash
+curl http://localhost:8000/
+```
 
-Provision infrastructure:
+Inference example:
 
-terraform apply
+```bash
+curl -X POST http://localhost:8000/infer \
+	-H "Content-Type: application/json" \
+	-d '{"prompt":"Explain DevOps in one sentence"}'
+```
 
-Deploy services:
+## Build Container
 
+From the repository root:
+
+```bash
+docker build -f docker/Dockerfile -t ai-devops-platform .
+```
+
+## Kubernetes Manifests
+
+Apply application manifests:
+
+```bash
 kubectl apply -f k8s/
+```
 
----
+Apply Prometheus manifests:
 
-## Example API call
+```bash
+kubectl apply -f observability/prometheus.yaml
+```
 
-POST /infer
+## Terraform (AWS VPC Baseline)
 
-{
- "prompt": "Explain DevOps in one sentence"
-}
+From the repository root:
+
+```bash
+terraform -chdir=terraform init
+terraform -chdir=terraform validate
+terraform -chdir=terraform plan
+```
+
+## Notes
+
+- `api/llm_client.py` currently returns mock responses.
+- `api/vector_story.py` is an experimental local vector utility (ChromaDB), not wired into the FastAPI endpoint.
