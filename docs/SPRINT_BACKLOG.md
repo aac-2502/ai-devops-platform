@@ -45,8 +45,9 @@ This backlog maps technical tickets, Definition of Done, and success metrics.
 
 | ID | Priority | Status | Ticket | Definition of Done | Success Metric |
 | --- | --- | --- | --- | --- | --- |
+| S1M-T00 | P0 | todo | Assessment offer launch | Add `AI Infrastructure Assessment` package with scope, pricing, and CTA | First closed paid engagement |
 | S1M-T01 | P0 | todo | Demo script productizado | Create `docs/DEMO_SCRIPT.md` with reproducible flow and expected outputs | 100 percent of demos run without manual fixes |
-| S1M-T02 | P0 | todo | Pricing starter | Publish `docs/PRICING.md` with 3 plans and clear scope boundaries | First quote turnaround < 24h |
+| S1M-T02 | P0 | todo | Pricing starter | Publish `docs/PRICING.md` with assessment-first ladder and clear scope boundaries | First quote turnaround < 24h |
 | S1M-T03 | P0 | todo | Pilot offer template | Add `docs/PILOT_SOW_TEMPLATE.md` with timeline, deliverables, acceptance criteria | Pilot proposal sent same day |
 | S1M-T04 | P1 | todo | Lead capture docs | Add `docs/QUALIFICATION_CHECKLIST.md` for discovery calls | Improved qualified lead ratio |
 | S1M-T05 | P1 | todo | Public release collateral | Add screenshots, architecture diagram, and value proposition in README | Conversion from visitor to contact |
