@@ -17,10 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # -------------------------------
+      # Python setup
+      # -------------------------------
+
       - name: Setup Python
         uses: actions/setup-python@v4
         with:
-          python-version: 3.12
+          python-version: "3.12"
+          cache: "pip"
 
       - name: Install dependencies
         run: |
@@ -29,11 +34,19 @@ jobs:
 
       - name: Validate Python syntax
         run: |
-          python -m py_compile api/main.py api/llm_client.py api/llm_gateway.py api/vector_store.py
+          python -m py_compile \
+            api/main.py \
+            api/llm_client.py \
+            api/llm_gateway.py \
+            api/vector_store.py
 
       - name: Run API tests
         run: |
           pytest -q
+
+      # -------------------------------
+      # Terraform validation
+      # -------------------------------
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -43,9 +56,33 @@ jobs:
           terraform -chdir=terraform init -backend=false
           terraform -chdir=terraform validate
 
+      - name: Terraform security scan
+        uses: aquasecurity/tfsec-action@v1.0.3
+        with:
+          working_directory: terraform
+
+      # -------------------------------
+      # Docker validation
+      # -------------------------------
+
       - name: Validate Docker Compose config
         run: |
           docker compose config >/dev/null
+
+      - name: Docker security scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          scan-ref: .
+
+      # -------------------------------
+      # Kubernetes validation
+      # -------------------------------
+
+      - name: Kubernetes lint
+        run: |
+          curl -s https://raw.githubusercontent.com/stackrox/kube-linter/main/scripts/install.sh | bash
+          kube-linter lint k8s/
 
       - name: Validate Kubernetes manifests
         run: |
