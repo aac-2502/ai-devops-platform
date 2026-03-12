@@ -1,0 +1,19 @@
+# Global fallback
+* @angel
+
+# API
+/api/ @angel
+
+# Infrastructure and deployment
+/terraform/ @angel
+/k8s/ @angel
+/observability/ @angel
+/.github/workflows/ @angel
+
+# Documentation and governance
+/docs/ @angel
+/SECURITY.md @angel
+/CONTRIBUTING.md @angel
+/CODE_OF_CONDUCT.md @angel
+/SUPPORT.md @angel
+/CHANGELOG.md @angel
