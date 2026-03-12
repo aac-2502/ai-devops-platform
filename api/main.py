@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
-from llm_client import run_llm
+
+try:
+    from llm_client import run_llm
+except ImportError:
+    from .llm_client import run_llm
 
 app = FastAPI()
 
