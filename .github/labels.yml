@@ -35,7 +35,7 @@ labels:
   - name: "area:ci"
     color: "C2E0C6"
     description: "CI/CD workflows"
-  - name: "dependencies"
+  - name: "type:dependencies"
     color: "0366D6"
     description: "Dependency updates"
   - name: "good first issue"
