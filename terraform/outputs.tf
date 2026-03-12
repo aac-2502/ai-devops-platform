@@ -1,3 +1,9 @@
-output "cluster_name" {
-  value = module.eks.cluster_name
+output "vpc_id" {
+  description = "ID of the created VPC"
+  value       = module.vpc.vpc_id
+}
+
+output "private_subnet_ids" {
+  description = "Private subnet IDs in the VPC"
+  value       = module.vpc.private_subnets
 }
