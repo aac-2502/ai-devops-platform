@@ -1,4 +1,9 @@
 #!/bin/bash
+set -e
+
+echo "Cleaning previous containers..."
+
+docker rm -f ai-demo >/dev/null 2>&1 || true
 
 echo "Building platform..."
 
@@ -7,6 +12,8 @@ docker build -f docker/Dockerfile -t ai-devops-platform .
 echo "Starting container..."
 
 docker run -d -p 8000:8000 --name ai-demo ai-devops-platform
+
+echo "Waiting for API..."
 
 sleep 3
 
@@ -20,4 +27,4 @@ curl -X POST http://localhost:8000/infer \
 -d '{"prompt":"hello AI"}'
 
 echo ""
-echo "AI platform demo completed."
+echo "Demo completed successfully."
