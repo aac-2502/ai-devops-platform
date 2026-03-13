@@ -1,5 +1,4 @@
 from fastapi.testclient import TestClient
-
 from api.main import app
 
 
@@ -12,38 +11,22 @@ def test_health_endpoint_returns_status() -> None:
     assert response.json()["status"] == "AI DevOps Platform running"
 
 
-def test_infer_endpoint_returns_prompt_and_response() -> None:
-    payload = {"prompt": "Explain DevOps in one sentence"}
-    response = client.post("/infer", json=payload)
-
-    assert response.status_code == 200
-    body = response.json()
-    assert body["prompt"] == payload["prompt"]
-    assert isinstance(body["response"], str)
-    assert body["response"]
-
-from fastapi.testclient import TestClient
-from api.main import app
-
-client = TestClient(app)
-
-
 def test_infer_endpoint_returns_prompt_and_response(monkeypatch):
 
     def fake_llm(prompt):
-        return {"text": "mock response"}
+        return "mock response"
 
-    # reemplaza run_llm durante el test
+    # reemplaza run_llm para evitar llamadas reales al LLM
     monkeypatch.setattr("api.main.run_llm", fake_llm)
 
-    response = client.post(
-        "/infer",
-        json={"prompt": "hello"}
-    )
+    payload = {"prompt": "Explain DevOps in one sentence"}
+
+    response = client.post("/infer", json=payload)
 
     assert response.status_code == 200
 
-    data = response.json()
+    body = response.json()
 
-    assert data["prompt"] == "hello"
-    assert "response" in data
+    assert body["prompt"] == payload["prompt"]
+    assert isinstance(body["response"], str)
+    assert body["response"]
