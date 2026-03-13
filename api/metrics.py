@@ -1,6 +1,11 @@
-from prometheus_client import Counter
+from prometheus_client import Counter, Histogram
 
 INFERENCE_COUNTER = Counter(
     "ai_inference_requests_total",
     "Total inference requests"
+)
+
+INFERENCE_LATENCY = Histogram(
+    "ai_inference_latency_seconds",
+    "Inference latency in seconds"
 )
