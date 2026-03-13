@@ -3,31 +3,41 @@
 ![Release](https://img.shields.io/github/v/release/aac-2502/ai-devops-platform)
 ![CI](https://github.com/aac-2502/ai-devops-platform/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/github/license/aac-2502/ai-devops-platform)
+![Python](https://img.shields.io/badge/python-3.10+-blue)
 
-Minimal AI inference platform reference architecture built with modern DevOps practices.
+Reference architecture for deploying AI inference services with modern DevOps practices.
 
 ## Table Of Contents
 
-- [What This Project Is](#what-this-project-is)
-- [Current Scope (MVP)](#current-scope-mvp)
-- [First 5 Minutes](#first-5-minutes)
-- [Architecture Overview](#architecture-overview)
-- [Project Structure](#project-structure)
-- [Tech Stack](#tech-stack)
-- [Prerequisites](#prerequisites)
-- [Configuration](#configuration)
-- [Quick Start (Docker + Make)](#quick-start-docker--make)
-- [Local Development (Without Docker)](#local-development-without-docker)
-- [Testing](#testing)
-- [API Endpoints](#api-endpoints)
-- [Kubernetes Deployment](#kubernetes-deployment)
-- [Terraform (AWS Baseline)](#terraform-aws-baseline)
-- [CI Overview](#ci-overview)
-- [Troubleshooting](#troubleshooting)
-- [Security Note](#security-note)
-- [Roadmap](#roadmap)
-- [Support](#support)
-- [License](#license)
+- [AI DevOps Platform](#ai-devops-platform)
+  - [Table Of Contents](#table-of-contents)
+  - [What This Project Is](#what-this-project-is)
+  - [Current Scope (MVP)](#current-scope-mvp)
+  - [First 5 Minutes](#first-5-minutes)
+  - [Architecture Overview](#architecture-overview)
+  - [Project Structure](#project-structure)
+  - [Tech Stack](#tech-stack)
+  - [Observability](#observability)
+  - [Prerequisites](#prerequisites)
+  - [Configuration](#configuration)
+  - [Quick Start (Docker + Make)](#quick-start-docker--make)
+  - [Local Development (Without Docker)](#local-development-without-docker)
+  - [Testing](#testing)
+  - [API Endpoints](#api-endpoints)
+    - [`GET /`](#get-)
+    - [`POST /infer`](#post-infer)
+    - [`GET /metrics`](#get-metrics)
+  - [Kubernetes Deployment](#kubernetes-deployment)
+  - [Terraform (AWS Baseline)](#terraform-aws-baseline)
+  - [CI Overview](#ci-overview)
+  - [Troubleshooting](#troubleshooting)
+    - [`ModuleNotFoundError: No module named 'api'`](#modulenotfounderror-no-module-named-api)
+    - [`ModuleNotFoundError: No module named 'prometheus_client'`](#modulenotfounderror-no-module-named-prometheus_client)
+    - [`pytest: command not found`](#pytest-command-not-found)
+  - [Security Note](#security-note)
+  - [Roadmap](#roadmap)
+  - [Support](#support)
+  - [License](#license)
 
 ## What This Project Is
 
@@ -65,7 +75,11 @@ From repository root:
 ```bash
 make build
 make up
+
 curl http://localhost:8000/
+curl -X POST http://localhost:8000/infer \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Explain DevOps"}'
 ```
 
 Expected response:
@@ -82,10 +96,10 @@ Expected response:
 Client
 	|
 	v
-FastAPI API (api/main.py)
+FastAPI Inference API (api/main.py)
 	|
 	v
-LLM Gateway
+LLM Gateway abstraction
 	|-- Mock fallback client
 	\-- External provider integration (future)
 	|
@@ -103,6 +117,11 @@ Infrastructure layers:
 ## Project Structure
 
 ```text
+.github/
+    workflows/
+        ci.yml
+        build-image.yml
+        
 api/
 	main.py
 	llm_client.py
@@ -149,6 +168,22 @@ tests/
 - Terraform (AWS provider)
 - Prometheus client metrics
 - GitHub Actions CI
+
+## Observability
+
+The API exposes Prometheus metrics via:
+
+GET /metrics
+
+Metrics currently include:
+
+- inference request count
+- inference latency
+- API request statistics
+
+Prometheus manifests are provided under:
+
+observability/prometheus.yaml
 
 ## Prerequisites
 
