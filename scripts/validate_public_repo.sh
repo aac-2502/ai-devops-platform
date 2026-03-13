@@ -46,7 +46,7 @@ if git grep -nE '(https?://[^ ]*\.(corp|internal|local)(/|$)|https?://(10\.|172\
 fi
 
 echo "[check] Python syntax"
-python3 -m py_compile api/main.py api/llm_client.py api/llm_gateway.py api/vector_store.py test_api.py
+python -m py_compile $(git ls-files "*.py")
 
 echo "[check] Terraform validation"
 terraform -chdir=terraform init -backend=false -input=false -no-color >/dev/null
