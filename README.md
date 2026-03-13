@@ -4,308 +4,375 @@
 ![CI](https://github.com/aac-2502/ai-devops-platform/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/github/license/aac-2502/ai-devops-platform)
 
-A minimal **AI infrastructure reference architecture** built with modern DevOps practices.
+Minimal AI inference platform reference architecture built with modern DevOps practices.
 
-This project demonstrates how to build a lightweight **AI inference service platform** with:
+## Table Of Contents
+
+- [What This Project Is](#what-this-project-is)
+- [Current Scope (MVP)](#current-scope-mvp)
+- [First 5 Minutes](#first-5-minutes)
+- [Architecture Overview](#architecture-overview)
+- [Project Structure](#project-structure)
+- [Tech Stack](#tech-stack)
+- [Prerequisites](#prerequisites)
+- [Configuration](#configuration)
+- [Quick Start (Docker + Make)](#quick-start-docker--make)
+- [Local Development (Without Docker)](#local-development-without-docker)
+- [Testing](#testing)
+- [API Endpoints](#api-endpoints)
+- [Kubernetes Deployment](#kubernetes-deployment)
+- [Terraform (AWS Baseline)](#terraform-aws-baseline)
+- [CI Overview](#ci-overview)
+- [Troubleshooting](#troubleshooting)
+- [Security Note](#security-note)
+- [Roadmap](#roadmap)
+- [Support](#support)
+- [License](#license)
+
+## What This Project Is
+
+This repository demonstrates a lightweight AI inference platform with:
 
 - FastAPI inference API
 - Docker containerization
-- Kubernetes deployment manifests
-- Terraform infrastructure baseline
-- Prometheus observability
-- GitHub Actions CI
+- Kubernetes manifests
+- Terraform baseline infrastructure (AWS VPC)
+- Prometheus metrics endpoint
+- GitHub Actions CI checks
 
----
+## Current Scope (MVP)
 
-# Architecture Overview
+Included now:
 
+- FastAPI endpoints for health, inference, and metrics
+- LLM call abstraction with mock-first behavior
+- Docker image build and local compose run
+- Kubernetes deployment/service/HPA manifests
+- Terraform AWS VPC baseline
+- CI checks for Python, Terraform, Docker, and Kubernetes manifests
+
+Not included yet:
+
+- production-grade external LLM provider integration
+- full EKS provisioning
+- advanced rollout strategies
+- distributed inference autoscaling architecture
+
+## First 5 Minutes
+
+From repository root:
+
+```bash
+make build
+make up
+curl http://localhost:8000/
+```
+
+Expected response:
+
+```json
+{
+	"status": "AI DevOps Platform running"
+}
+```
+
+## Architecture Overview
+
+```text
 Client
-│
-▼
-FastAPI Inference API
-│
-▼
+	|
+	v
+FastAPI API (api/main.py)
+	|
+	v
 LLM Gateway
-│
-├── Mock LLM (current)
-└── External LLM providers (future)
-│
-▼
-Prometheus Metrics
+	|-- Mock fallback client
+	\-- External provider integration (future)
+	|
+	v
+Prometheus metrics (/metrics)
+```
 
-
-Infrastructure layers included:
+Infrastructure layers:
 
 - Containerized API service
-- Kubernetes manifests
-- Terraform baseline infrastructure
-- Prometheus metrics
-- GitHub Actions CI pipelines
+- Kubernetes manifests (`k8s/`)
+- Terraform baseline (`terraform/`)
+- GitHub Actions automation (`.github/workflows/`)
 
----
+## Project Structure
 
-# Current Scope (MVP)
-
-This repository provides a **baseline AI platform prototype**.
-
-Included:
-
-- FastAPI inference endpoint
-- LLM gateway abstraction
-- Prometheus metrics
-- Docker container build
-- Kubernetes deployment manifests
-- Terraform AWS VPC baseline
-- GitHub Actions CI pipelines
-
-Not yet included:
-
-- external LLM provider integration
-- full EKS cluster provisioning
-- production rollout strategies
-- autoscaling inference infrastructure
-
----
-
-# Project Structure
-
-
+```text
 api/
-├── main.py
-├── llm_client.py
-├── llm_gateway.py
-├── vector_store.py
-└── requirements.txt
+	main.py
+	llm_client.py
+	llm_gateway.py
+	metrics.py
+	vector_store.py
+	requirements.txt
 
 docker/
-└── Dockerfile
+	Dockerfile
 
 k8s/
-├── deployment.yaml
-├── service.yaml
-└── hpa.yaml
+	deployment.yaml
+	deployment-llm.yaml
+	service.yaml
+	service-llm.yaml
+	hpa.yaml
 
 observability/
-└── prometheus.yaml
+	prometheus.yaml
 
 terraform/
-├── main.tf
-└── variables.tf
+	main.tf
+	variables.tf
+	outputs.tf
 
 scripts/
-└── deploy.sh
+	bootstrap.sh
+	demo.sh
+	deploy.sh
+	load_test_k6.js
+	validate_public_repo.sh
 
 tests/
-└── test_api.py
+	test_api.py
+```
 
-.github/workflows/
-├── ci.yml
-└── build-image.yml
-
-
----
-
-# Tech Stack
+## Tech Stack
 
 - Python 3.10+
 - FastAPI + Uvicorn
-- Docker
-- Kubernetes
-- Terraform (AWS)
-- Prometheus
-- GitHub Actions
+- Docker + Docker Compose
+- Kubernetes manifests
+- Terraform (AWS provider)
+- Prometheus client metrics
+- GitHub Actions CI
 
----
+## Prerequisites
 
-# Quick Start (Recommended)
+For local development and validation:
 
-Run the platform locally using Docker.
+- Python 3.10 or newer
+- `pip` and `venv`
+- Docker + Docker Compose v2
+- `make`
+- Optional: `kubectl`, `terraform` for infra steps
 
-### Build container
+## Configuration
 
+Runtime settings are currently minimal:
 
+- `LLM_URL`: Optional URL for external LLM gateway integration.
+
+Notes:
+
+- In `docker-compose.yml`, `LLM_URL` is set but empty by default.
+- Current runtime behavior is mock-first, suitable for MVP demos and local testing.
+
+## Quick Start (Docker + Make)
+
+From repository root:
+
+```bash
 make build
-
-
-### Start platform
-
-
 make up
-
-
-### View logs
-
-
 make logs
+```
 
+API should be available at:
 
-### Stop platform
+```text
+http://localhost:8000
+```
 
+Stop and clean up:
 
+```bash
 make down
+```
 
+## Local Development (Without Docker)
 
----
+From repository root:
 
-# API Endpoints
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r api/requirements.txt
+```
 
-## Health Check
+Run API from root:
 
+```bash
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-GET /
+Alternative (if you `cd api` first):
 
+```bash
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
 
-Example:
+## Testing
 
+Canonical test path in this repository is `tests/`.
 
+Recommended command from repository root:
+
+```bash
+./.venv/bin/python -m pytest -q
+```
+
+If you are already in an activated venv:
+
+```bash
+python -m pytest -q
+```
+
+## API Endpoints
+
+### `GET /`
+
+Health check.
+
+```bash
 curl http://localhost:8000/
-
-
-Response:
-
-
-{
-"status": "AI DevOps Platform running"
-}
-
-
----
-
-## Inference Endpoint
-
-
-POST /infer
-
-
-Example request:
-
-
-curl -X POST http://localhost:8000/infer
-
--H "Content-Type: application/json"
--d '{"prompt":"Explain DevOps"}'
-
+```
 
 Example response:
 
-
+```json
 {
-"prompt": "Explain DevOps",
-"response": "Mock response: Explain DevOps"
+	"status": "AI DevOps Platform running"
 }
+```
 
+### `POST /infer`
 
----
+Inference endpoint.
 
-## Metrics Endpoint
+```bash
+curl -X POST http://localhost:8000/infer \
+	-H "Content-Type: application/json" \
+	-d '{"prompt":"Explain DevOps in one sentence"}'
+```
 
+Example response:
 
-GET /metrics
+```json
+{
+	"prompt": "Explain DevOps in one sentence",
+	"response": "Mock response: Explain DevOps in one sentence"
+}
+```
 
+### `GET /metrics`
 
-Example:
+Prometheus metrics endpoint.
 
+```bash
+curl http://localhost:8000/metrics
+```
 
-http://localhost:8000/metrics
+Includes metrics such as request counts and inference latency.
 
+## Kubernetes Deployment
 
-Exposes Prometheus metrics such as:
+Apply manifests:
 
-- inference request count
-- inference latency
-- API usage statistics
-
----
-
-# Running the API without Docker
-
-
-cd api
-
-python3 -m venv .venv
-source .venv/bin/activate
-
-pip install -r requirements.txt
-
-uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
-
-
----
-
-# Kubernetes Deployment
-
-Apply application manifests:
-
-
+```bash
 kubectl apply -f k8s/
-
+```
 
 Apply Prometheus configuration:
 
-
+```bash
 kubectl apply -f observability/prometheus.yaml
+```
 
+## Terraform (AWS Baseline)
 
----
+From repository root:
 
-# Terraform (AWS Baseline)
-
-Initialize:
-
-
+```bash
 terraform -chdir=terraform init
-
-
-Validate configuration:
-
-
 terraform -chdir=terraform validate
-
-
-Plan infrastructure:
-
-
 terraform -chdir=terraform plan
+```
 
+## CI Overview
 
----
+Main CI workflow (`.github/workflows/ci.yml`) runs:
 
-# Notes
+- Python dependency install and syntax validation
+- API tests (`pytest -q`)
+- Terraform init/validate + tfsec scan
+- Docker Compose config validation + Trivy scan
+- Kubernetes lint and schema validation
 
-- `api/llm_client.py` currently returns mock responses.
-- `api/vector_store.py` contains experimental vector storage utilities.
-- `api/llm_gateway.py` is prepared for external LLM provider integration.
+## Troubleshooting
 
----
+### `ModuleNotFoundError: No module named 'api'`
 
-# Future Work
+Symptom: collection fails before tests execute.
+Cause: tests executed outside the project environment or wrong working context.
+Fix:
 
-Possible extensions:
+```bash
+cd /path/to/ai-devops-platform
+./.venv/bin/python -m pytest -q
+```
 
-- integration with real LLM providers (OpenAI, Ollama, vLLM)
-- Kubernetes autoscaling inference pods
-- distributed vector database
-- advanced CI/CD deployment strategies
-- Grafana dashboards for inference observability
+### `ModuleNotFoundError: No module named 'prometheus_client'`
 
----
+Symptom: app import fails from `api/main.py`.
+Cause: runtime dependencies missing in the active environment.
+Fix:
 
-# Support This Project
+```bash
+./.venv/bin/python -m pip install -r api/requirements.txt
+```
+
+### `pytest: command not found`
+
+Symptom: shell cannot resolve `pytest` binary.
+Cause: you are not using the project virtual environment.
+Fix:
+
+```bash
+./.venv/bin/python -m pytest -q
+```
+
+## Security Note
+
+This repository is an MVP baseline and is not production hardened yet.
+Before production use, add at least:
+
+- authentication and authorization
+- secrets management (avoid plaintext env defaults)
+- rate limiting and abuse protection
+- stronger runtime hardening and dependency governance
+
+## Roadmap
+
+- integrate external LLM providers for non-mock inference
+- add production-ready deployment strategy
+- improve observability with dashboards and alerts
+- expand automated tests (integration and load)
+
+## Support
 
 Community donations:
 
+- See `docs/DONATIONS.md`
 
-USDT → see docs/DONATIONS.md
+Commercial implementation support:
 
+- See `docs/PRICING.md`
 
-Commercial support and implementation:
-
-
-docs/PRICING.md
-
-
----
-
-# License
+## License
 
 This project is licensed under the MIT License.
