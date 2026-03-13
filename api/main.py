@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 from fastapi.responses import Response
 from prometheus_client import generate_latest
-from api.metrics import INFERENCE_COUNTER, INFERENCE_LATENCY
+from api.metrics import INFERENCE_COUNTER, INFERENCE_LATENCY, HEALTH_COUNTER
 import time
 
 
@@ -19,6 +19,7 @@ class PromptRequest(BaseModel):
 
 @app.get("/")
 def health():
+    HEALTH_COUNTER.inc()
     return {"status": "AI DevOps Platform running"}
 
 @app.post("/infer")
