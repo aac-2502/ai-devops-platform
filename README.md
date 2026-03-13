@@ -4,123 +4,308 @@
 ![CI](https://github.com/aac-2502/ai-devops-platform/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/github/license/aac-2502/ai-devops-platform)
 
-A reference architecture for deploying AI-powered services using DevOps practices.
+A minimal **AI infrastructure reference architecture** built with modern DevOps practices.
 
-Minimal AI + DevOps starter project with:
-- a FastAPI inference endpoint (mock LLM responses)
-- basic Kubernetes manifests (Deployment, Service, HPA)
+This project demonstrates how to build a lightweight **AI inference service platform** with:
+
+- FastAPI inference API
+- Docker containerization
+- Kubernetes deployment manifests
+- Terraform infrastructure baseline
+- Prometheus observability
+- GitHub Actions CI
+
+---
+
+# Architecture Overview
+
+Client
+│
+▼
+FastAPI Inference API
+│
+▼
+LLM Gateway
+│
+├── Mock LLM (current)
+└── External LLM providers (future)
+│
+▼
+Prometheus Metrics
+
+
+Infrastructure layers included:
+
+- Containerized API service
+- Kubernetes manifests
+- Terraform baseline infrastructure
+- Prometheus metrics
+- GitHub Actions CI pipelines
+
+---
+
+# Current Scope (MVP)
+
+This repository provides a **baseline AI platform prototype**.
+
+Included:
+
+- FastAPI inference endpoint
+- LLM gateway abstraction
+- Prometheus metrics
+- Docker container build
+- Kubernetes deployment manifests
 - Terraform AWS VPC baseline
-- Prometheus manifest for in-cluster scraping
-- GitHub Actions CI for syntax/build/infra checks
+- GitHub Actions CI pipelines
 
-## Current Scope
+Not yet included:
 
-This repository is an MVP baseline and does not yet include:
-- real external LLM provider integration
-- full EKS provisioning
-- production-grade CD rollout strategy
+- external LLM provider integration
+- full EKS cluster provisioning
+- production rollout strategies
+- autoscaling inference infrastructure
 
-## Project Structure
+---
 
-```
+# Project Structure
+
+
 api/
-	main.py
-	llm_client.py
-	llm_gateway.py
-	vector_store.py
-	requirements.txt
-docker/
-	Dockerfile
-k8s/
-	deployment.yaml
-	service.yaml
-	hpa.yaml
-observability/
-	prometheus.yaml
-terraform/
-	main.tf
-	variables.tf
-scripts/
-	deploy.sh
-.github/workflows/
-	ci.yml
-	build-image.yml
-```
+├── main.py
+├── llm_client.py
+├── llm_gateway.py
+├── vector_store.py
+└── requirements.txt
 
-## Tech Stack
+docker/
+└── Dockerfile
+
+k8s/
+├── deployment.yaml
+├── service.yaml
+└── hpa.yaml
+
+observability/
+└── prometheus.yaml
+
+terraform/
+├── main.tf
+└── variables.tf
+
+scripts/
+└── deploy.sh
+
+tests/
+└── test_api.py
+
+.github/workflows/
+├── ci.yml
+└── build-image.yml
+
+
+---
+
+# Tech Stack
 
 - Python 3.10+
 - FastAPI + Uvicorn
 - Docker
-- Kubernetes manifests
-- Terraform (AWS provider)
+- Kubernetes
+- Terraform (AWS)
 - Prometheus
+- GitHub Actions
 
-## Run Locally (API)
+---
 
-From the repository root:
+# Quick Start (Recommended)
 
-```bash
+Run the platform locally using Docker.
+
+### Build container
+
+
+make build
+
+
+### Start platform
+
+
+make up
+
+
+### View logs
+
+
+make logs
+
+
+### Stop platform
+
+
+make down
+
+
+---
+
+# API Endpoints
+
+## Health Check
+
+
+GET /
+
+
+Example:
+
+
+curl http://localhost:8000/
+
+
+Response:
+
+
+{
+"status": "AI DevOps Platform running"
+}
+
+
+---
+
+## Inference Endpoint
+
+
+POST /infer
+
+
+Example request:
+
+
+curl -X POST http://localhost:8000/infer
+
+-H "Content-Type: application/json"
+-d '{"prompt":"Explain DevOps"}'
+
+
+Example response:
+
+
+{
+"prompt": "Explain DevOps",
+"response": "Mock response: Explain DevOps"
+}
+
+
+---
+
+## Metrics Endpoint
+
+
+GET /metrics
+
+
+Example:
+
+
+http://localhost:8000/metrics
+
+
+Exposes Prometheus metrics such as:
+
+- inference request count
+- inference latency
+- API usage statistics
+
+---
+
+# Running the API without Docker
+
+
 cd api
+
 python3 -m venv .venv
 source .venv/bin/activate
+
 pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
-```
 
-Health check:
+uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 
-```bash
-curl http://localhost:8000/
-```
 
-Inference example:
+---
 
-```bash
-curl -X POST http://localhost:8000/infer \
-	-H "Content-Type: application/json" \
-	-d '{"prompt":"Explain DevOps in one sentence"}'
-```
-
-## Build Container
-
-From the repository root:
-
-```bash
-docker build -f docker/Dockerfile -t ai-devops-platform .
-```
-
-## Kubernetes Manifests
+# Kubernetes Deployment
 
 Apply application manifests:
 
-```bash
+
 kubectl apply -f k8s/
-```
 
-Apply Prometheus manifests:
 
-```bash
+Apply Prometheus configuration:
+
+
 kubectl apply -f observability/prometheus.yaml
-```
 
-## Terraform (AWS VPC Baseline)
 
-From the repository root:
+---
 
-```bash
+# Terraform (AWS Baseline)
+
+Initialize:
+
+
 terraform -chdir=terraform init
-terraform -chdir=terraform validate
-terraform -chdir=terraform plan
-```
 
-## Notes
+
+Validate configuration:
+
+
+terraform -chdir=terraform validate
+
+
+Plan infrastructure:
+
+
+terraform -chdir=terraform plan
+
+
+---
+
+# Notes
 
 - `api/llm_client.py` currently returns mock responses.
-- `api/vector_store.py` is an experimental local vector utility (ChromaDB), not wired into the FastAPI endpoint.
-- `api/llm_gateway.py` is prepared for external LLM integration and currently not called by `api/main.py`.
+- `api/vector_store.py` contains experimental vector storage utilities.
+- `api/llm_gateway.py` is prepared for external LLM provider integration.
 
-## Support This Project
+---
 
-- Community donations (USDT): `docs/DONATIONS.md`
-- Commercial implementation support: `docs/PRICING.md`
+# Future Work
+
+Possible extensions:
+
+- integration with real LLM providers (OpenAI, Ollama, vLLM)
+- Kubernetes autoscaling inference pods
+- distributed vector database
+- advanced CI/CD deployment strategies
+- Grafana dashboards for inference observability
+
+---
+
+# Support This Project
+
+Community donations:
+
+
+USDT → see docs/DONATIONS.md
+
+
+Commercial support and implementation:
+
+
+docs/PRICING.md
+
+
+---
+
+# License
+
+This project is licensed under the MIT License.
