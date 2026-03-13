@@ -6,14 +6,26 @@ The format is based on Keep a Changelog and this project uses Semantic Versionin
 
 ## [Unreleased]
 
+---
+
+## [0.2.0] - 2026-03-13
+
 ### Added
-- Roadmap and sprint backlog documentation
-- Public repository governance files and templates
-- Security and validation workflows for public readiness
+
+- Prometheus metrics integration
+- Docker + Docker Compose runtime
+- Makefile developer workflow
+- CI validation improvements
+- RAG scaffolding modules
+- Expanded project documentation
+- Production-style repository structure
+
+---
 
 ## [0.1.0] - 2026-03-12
 
 ### Added
+
 - FastAPI baseline endpoint and inference mock
 - Kubernetes baseline manifests
 - Terraform VPC baseline and validation
