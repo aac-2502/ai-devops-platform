@@ -15,7 +15,7 @@ data:
           - targets: ["localhost:9090"]
 
       - job_name: ai-api
-        metrics_path: /
+        metrics_path: /metrics
         static_configs:
           - targets: ["ai-api:80"]
 ---
