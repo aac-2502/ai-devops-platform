@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 try:
-    from llm_client import run_llm
+    from api.llm_gateway import infer as run_llm
 except ImportError:
     from .llm_client import run_llm
 
