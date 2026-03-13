@@ -1,5 +1,11 @@
 # AI DevOps Platform
 
+![Release](https://img.shields.io/github/v/release/aac-2502/ai-devops-platform)
+![CI](https://github.com/aac-2502/ai-devops-platform/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/github/license/aac-2502/ai-devops-platform)
+
+A reference architecture for deploying AI-powered services using DevOps practices.
+
 Minimal AI + DevOps starter project with:
 - a FastAPI inference endpoint (mock LLM responses)
 - basic Kubernetes manifests (Deployment, Service, HPA)
