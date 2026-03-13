@@ -113,3 +113,8 @@ terraform -chdir=terraform plan
 - `api/llm_client.py` currently returns mock responses.
 - `api/vector_store.py` is an experimental local vector utility (ChromaDB), not wired into the FastAPI endpoint.
 - `api/llm_gateway.py` is prepared for external LLM integration and currently not called by `api/main.py`.
+
+## Support This Project
+
+- Community donations (USDT): `docs/DONATIONS.md`
+- Commercial implementation support: `docs/PRICING.md`
