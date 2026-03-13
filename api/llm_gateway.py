@@ -4,7 +4,7 @@ import os
 
 LLM_URL = os.getenv(
     "LLM_URL",
-    "http://llm-service:8000/v1/completions"
+    "http://localhost:8000/v1/completions"
 )
 
 def infer(prompt: str):
