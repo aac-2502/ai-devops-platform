@@ -28,7 +28,7 @@ def infer(request: PromptRequest):
     response = run_llm(request.prompt)
     latency = time.time() - start_time
 
-    INFERENCE_COUNTER.inc()
+    INFERENCE_COUNTER.labels(model="mock").inc()
     INFERENCE_LATENCY.observe(latency)
 
     return {

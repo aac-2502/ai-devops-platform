@@ -1,5 +1,12 @@
 from prometheus_client import Counter, Histogram
 
+Counter(
+    "ai_inference_requests_total",
+    "Total inference requests",
+    ["model"]
+)
+
+
 INFERENCE_COUNTER = Counter(
     "ai_inference_requests_total",
     "Total inference requests"
