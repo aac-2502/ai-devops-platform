@@ -12,6 +12,7 @@ Reference architecture for deploying AI inference services with modern DevOps pr
 - [AI DevOps Platform](#ai-devops-platform)
   - [Table Of Contents](#table-of-contents)
   - [What This Project Is](#what-this-project-is)
+  - [Platform Capabilities](#platform-capabilities)
   - [Current Scope (MVP)](#current-scope-mvp)
   - [First 5 Minutes](#first-5-minutes)
   - [Architecture Overview](#architecture-overview)
@@ -50,6 +51,26 @@ This repository demonstrates a lightweight AI inference platform with:
 - Prometheus metrics endpoint
 - GitHub Actions CI checks
 
+## Platform Capabilities
+
+This repository demonstrates an AI inference platform architecture with:
+
+- API gateway for LLM inference
+- pluggable LLM provider abstraction
+- containerized deployment model
+- Kubernetes scaling primitives
+- Prometheus metrics exposure
+- Terraform baseline infrastructure
+- CI validation for infra and runtime
+
+This architecture can be extended for:
+
+- vLLM inference clusters
+- GPU inference nodes
+- multi-provider LLM routing
+- RAG pipelines
+- autoscaling inference workloads
+- 
 ## Current Scope (MVP)
 
 Included now:
@@ -92,7 +113,9 @@ Expected response:
 
 ## Architecture Overview
 
-```text
+```mermaid
+graph TD
+
 Client
 	|
 	v
@@ -121,7 +144,7 @@ Infrastructure layers:
     workflows/
         ci.yml
         build-image.yml
-        
+
 api/
 	main.py
 	llm_client.py
