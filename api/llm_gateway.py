@@ -9,18 +9,25 @@ LLM_URL = os.getenv(
 
 def infer(prompt: str):
 
+    if not LLM_URL:
+        return f"Mock response: {prompt}"
+
     payload = {
         "model": "llama3",
         "prompt": prompt,
         "max_tokens": 100
     }
 
-    r = requests.post(
-        LLM_URL,
-        json=payload,
-        timeout=60
-    )
+    try:
+        r = requests.post(
+            LLM_URL,
+            json=payload,
+            timeout=10
+        )
 
-    r.raise_for_status()
+        r.raise_for_status()
 
-    return r.json()
+        return r.json()
+
+    except Exception:
+        return f"Fallback mock response: {prompt}"
