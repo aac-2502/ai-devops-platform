@@ -4,5 +4,9 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
+    container_name: ai-devops-api
     ports:
       - "8000:8000"
+    environment:
+      - LLM_URL=
+    restart: always
