@@ -10,6 +10,7 @@ def infer(prompt: str):
         "max_tokens": 100
     }
 
-    r = requests.post(LLM_URL, json=payload)
+    r = requests.post(LLM_URL, json=payload, timeout=60)
+    r.raise_for_status()
 
     return r.json()
