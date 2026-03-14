@@ -20,6 +20,27 @@ Show business value quickly, prove technical credibility, and close next-step co
 - architecture diagram open (`architecture/architecture.md`)
 - pricing and pilot template ready (`docs/PRICING.md`, `docs/PILOT_SOW_TEMPLATE.md`)
 
+## KPI Sheet (Baseline -> Target)
+
+Capture this before the call and validate it with the buyer during Minute 0-3.
+
+| KPI | Baseline (today) | Target (pilot end) | Measurement Method | Owner |
+| --- | --- | --- | --- | --- |
+| Response time to internal requests | `<e.g. 24h>` | `<e.g. 4h>` | ticket/report timestamp delta | `<name>` |
+| Manual effort per request | `<e.g. 20 min>` | `<e.g. 8 min>` | sampled time tracking | `<name>` |
+| First-response quality score | `<e.g. 2.8/5>` | `<e.g. 4.0/5>` | reviewer rubric | `<name>` |
+| Request handling cost | `<e.g. EUR 12/request>` | `<e.g. EUR 6/request>` | cost model + volume | `<name>` |
+
+Pilot success rule:
+
+- At least 2 KPIs meet target, and no KPI regresses by more than 10%.
+
+Optional demo-friendly KPI examples:
+
+- MTTR for internal support answers
+- time to draft release notes/checklists
+- percentage of requests resolved without escalation
+
 ## 15-Minute Timeline
 
 ### Minute 0-3: Problem framing

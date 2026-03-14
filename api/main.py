@@ -3,6 +3,8 @@ from fastapi.responses import Response
 from pydantic import BaseModel
 import time
 import logging
+import os
+from pathlib import Path
 
 from prometheus_client import generate_latest
 from api.metrics import INFERENCE_COUNTER, INFERENCE_LATENCY, HEALTH_COUNTER
@@ -14,9 +16,21 @@ from api.documents_endpoint import router as docs_router
 from api.llm_gateway import infer as run_llm
 
 
+def _resolve_app_version() -> str:
+    env_version = os.getenv("APP_VERSION")
+    if env_version:
+        return env_version
+
+    version_file = Path(__file__).resolve().parents[1] / "VERSION"
+    try:
+        return version_file.read_text(encoding="utf-8").strip()
+    except OSError:
+        return "dev"
+
+
 app = FastAPI(
     title="AI DevOps Platform",
-    version="0.3.1"
+    version=_resolve_app_version()
 )
 
 # register routers

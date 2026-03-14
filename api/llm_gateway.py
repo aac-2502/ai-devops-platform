@@ -25,5 +25,7 @@ def infer(prompt: str):
 
         return r.json()
 
-    except Exception:
+    except Exception as exc:
+        if settings.llm_strict:
+            raise RuntimeError(f"LLM backend error: {exc}") from exc
         return f"Fallback mock response: {prompt}"

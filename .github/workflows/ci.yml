@@ -62,6 +62,17 @@ jobs:
           working_directory: infra/terraform
           soft_fail: true
 
+      - name: Terraform security scan (Trivy IaC)
+        uses: aquasecurity/trivy-action@master
+        continue-on-error: true
+        with:
+          scan-type: config
+          scan-ref: infra/terraform
+          format: table
+          exit-code: 0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+
       # -------------------------------
       # Docker validation
       # -------------------------------
@@ -69,6 +80,18 @@ jobs:
       - name: Validate Docker Compose config
         run: |
           docker compose config >/dev/null
+
+      - name: Build image for container scans
+        run: |
+          docker build -f infra/docker/Dockerfile -t ai-devops-platform:${{ github.sha }} .
+
+      - name: Docker Scout quickview (informational)
+        run: |
+          if docker scout version >/dev/null 2>&1; then
+            docker scout quickview ai-devops-platform:${{ github.sha }} || true
+          else
+            echo "Docker Scout is not available on this runner. Skipping quickview."
+          fi
 
       - name: Docker security scan
         uses: aquasecurity/trivy-action@master

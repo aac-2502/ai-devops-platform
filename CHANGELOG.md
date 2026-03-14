@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project uses Semantic Versioning.
 
+## [0.4.0] - 2026-03-14
+
+### Added
+- Strict LLM runtime mode via `LLM_STRICT` to fail fast on backend errors
+- API test coverage for strict vs non-strict LLM behavior
+- KPI baseline-to-target sheet in demo script for pilot qualification
+
+### Improved
+- Commercial offer alignment in `COMMERCIAL_SUPPORT.md` with pricing ladder (`Assessment -> Launch Sprint -> Pilot -> Production`)
+- Kubernetes deployment image tag and runtime settings for v0.4.0 readiness
+- CI container security scanning workflow updates (Docker Scout quickview informational step + Trivy)
+- CI resilience improvement for Trivy IaC scan to avoid release-blocking failures caused by scanner setup issues
+- Docker build reliability improvements for constrained CI runners (`pip --no-cache-dir`, CPU-only Torch pin on Linux)
+
 ## [0.3.1] - 2026-03-14
 
 ### Fixed

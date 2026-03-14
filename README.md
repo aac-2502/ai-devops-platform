@@ -249,6 +249,7 @@ For local development and validation:
 Runtime settings:
 
 - `LLM_URL`: Optional URL for external LLM gateway integration.
+- `LLM_STRICT`: If `true`, fail requests when the external LLM backend fails instead of returning fallback mock output.
 - `OLLAMA_URL`: RAG backend URL (defaults to local Ollama API endpoint).
 - `OLLAMA_MODEL`: Model name used by the RAG pipeline.
 - `OLLAMA_TIMEOUT_SECONDS`: Timeout for RAG backend requests.
@@ -256,6 +257,8 @@ Runtime settings:
 Notes:
 
 - In `docker-compose.yml`, `LLM_URL` stays empty by default to preserve mock-first inference behavior.
+- Keep `LLM_STRICT=false` for local demos that intentionally use fallback behavior.
+- Set `LLM_STRICT=true` in staging/production-like environments to surface backend errors early.
 - `docker-compose.yml` defines `OLLAMA_*` variables pointing to `host.docker.internal`, so you can use a host Ollama process for local RAG testing.
 - In Kubernetes, RAG variables are wired to `llm-service`.
 
@@ -427,7 +430,7 @@ Main CI workflow (`.github/workflows/ci.yml`) runs:
 - Python dependency install and syntax validation
 - API tests (`pytest -q`)
 - Terraform init/validate + tfsec scan
-- Docker Compose config validation + Trivy scan
+- Docker Compose config validation + Docker Scout quickview (informational) + Trivy scan
 - Kubernetes lint and schema validation
 
 ## Troubleshooting
@@ -462,6 +465,21 @@ Fix:
 ```bash
 ./.venv/bin/python -m pytest -q
 ```
+
+### `Docker build fails with [Errno 28] No space left on device`
+
+Symptom: image build fails while installing Python dependencies.
+Cause: heavy ML dependencies (especially `torch`) and pip cache growth can exhaust disk on CI runners.
+Fix:
+
+```bash
+docker build -f infra/docker/Dockerfile -t ai-devops-platform .
+```
+
+Notes:
+
+- The Dockerfile uses `pip --no-cache-dir` to reduce layer size.
+- `api/requirements_rag.txt` pins Linux Torch to CPU wheel (`torch==2.6.0+cpu`) to avoid pulling CUDA packages.
 
 ## Security Note
 

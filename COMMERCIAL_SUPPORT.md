@@ -1,45 +1,49 @@
 # Commercial Support
 
-This repository provides a reference architecture for building scalable AI infrastructure platforms.
+This repository is a delivery accelerator for organizations that need to move from AI prototype to production-minded pilot with low risk and clear business outcomes.
 
-Many organizations experimenting with AI face the same challenge:
+## Recommended Engagement Path
 
-• prototypes built with APIs never reach production  
-• lack of scalable infrastructure for AI workloads  
-• no governance for LLM usage  
-• no observability for inference workloads  
+1. Assessment (1 week)
+2. Launch Sprint (2 weeks)
+3. Pilot (4 weeks)
+4. Production Acceleration (8 to 12 weeks)
 
-## AI Platform Launch Sprint
+This sequence is aligned with `docs/PRICING.md` and `docs/PILOT_SOW_TEMPLATE.md`.
 
-We offer a structured implementation program called **AI Platform Launch Sprint**.
+## Offer Summary
 
-Duration: 4 weeks
+### Plan A - AI Infrastructure Assessment (1 week)
 
-This engagement helps organizations deploy a production-ready AI infrastructure platform.
+- architecture and delivery-risk assessment
+- security/compliance baseline review
+- prioritized roadmap and implementation plan
 
-### Scope
+### Plan B - AI Platform Launch Sprint (2 weeks)
 
-Week 1 — Architecture design  
-Week 2 — Infrastructure deployment (Terraform + Kubernetes)  
-Week 3 — AI services integration (LLM gateway + vector search)  
-Week 4 — CI/CD pipelines, monitoring, and operational readiness
+- repository hardening and release controls
+- CI validation and reproducible runbook
+- guided technical handover
 
-### Deliverables
+### Plan C - Pilot (4 weeks)
 
-• AI platform architecture documentation  
-• infrastructure as code (Terraform + Kubernetes)  
-• AI gateway API  
-• vector search setup (RAG-ready)  
-• CI/CD pipelines  
-• monitoring dashboards  
+- one use-case implementation with measurable KPI
+- observability and pilot KPI tracking
+- weekly steering and final go/no-go recommendation
 
-### Pricing
+### Plan D - Production Acceleration (8 to 12 weeks)
 
-Typical engagements range between **$15k and $30k**, depending on scope and environments.
+- production hardening and reliability controls
+- multi-environment rollout model
+- operations enablement and go-live readiness
 
-### Contact
+## Commercial Notes
 
-If your organization is exploring internal AI platforms, feel free to reach out.
+- Pricing ranges and payment terms are defined in `docs/PRICING.md`.
+- Scope assumptions and acceptance criteria are defined in `docs/PILOT_SOW_TEMPLATE.md`.
+- Out-of-scope work is managed through change requests.
 
-Email: hello@promykon.com
-LinkedIn: https://linkedin.com/in/your-profile
+## Contact
+
+- Email: hello@promykon.com
+- LinkedIn: https://linkedin.com/in/your-profile
