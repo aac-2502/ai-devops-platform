@@ -4,7 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project uses Semantic Versioning.
 
-## [Unreleased]
+## [0.3.0] - Unreleased
+
+### Added
+- Chat endpoint `/chat`
+- Retrieval Augmented Generation endpoint `/rag`
+- Document ingestion endpoint `/documents`
+- Prometheus metrics endpoint `/metrics`
+- Basic RAG pipeline with FAISS
+- Unit tests for API endpoints
+
+### Improved
+- Error handling in `/infer`
+- Logging for LLM failures
 
 ---
 
