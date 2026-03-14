@@ -36,6 +36,7 @@ Reference architecture for deploying AI inference services with modern DevOps pr
     - [`ModuleNotFoundError: No module named 'prometheus_client'`](#modulenotfounderror-no-module-named-prometheus_client)
     - [`pytest: command not found`](#pytest-command-not-found)
   - [Security Note](#security-note)
+  - [Features](#features)
   - [Roadmap](#roadmap)
   - [Support](#support)
   - [License](#license)
@@ -414,6 +415,17 @@ Before production use, add at least:
 - rate limiting and abuse protection
 - stronger runtime hardening and dependency governance
 
+## Features
+
+- LLM inference API
+- Chat endpoint
+- Retrieval Augmented Generation (RAG)
+- Document ingestion pipeline
+- Vector search (FAISS)
+- Observability via Prometheus
+- Docker / Kubernetes deployment
+- Unit tests with pytest
+- 
 ## Roadmap
 
 - integrate external LLM providers for non-mock inference
