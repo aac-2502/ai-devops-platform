@@ -249,6 +249,7 @@ For local development and validation:
 Runtime settings:
 
 - `LLM_URL`: Optional URL for external LLM gateway integration.
+- `LLM_STRICT`: If `true`, fail requests when the external LLM backend fails instead of returning fallback mock output.
 - `OLLAMA_URL`: RAG backend URL (defaults to local Ollama API endpoint).
 - `OLLAMA_MODEL`: Model name used by the RAG pipeline.
 - `OLLAMA_TIMEOUT_SECONDS`: Timeout for RAG backend requests.
@@ -256,6 +257,8 @@ Runtime settings:
 Notes:
 
 - In `docker-compose.yml`, `LLM_URL` stays empty by default to preserve mock-first inference behavior.
+- Keep `LLM_STRICT=false` for local demos that intentionally use fallback behavior.
+- Set `LLM_STRICT=true` in staging/production-like environments to surface backend errors early.
 - `docker-compose.yml` defines `OLLAMA_*` variables pointing to `host.docker.internal`, so you can use a host Ollama process for local RAG testing.
 - In Kubernetes, RAG variables are wired to `llm-service`.
 
