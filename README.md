@@ -430,7 +430,7 @@ Main CI workflow (`.github/workflows/ci.yml`) runs:
 - Python dependency install and syntax validation
 - API tests (`pytest -q`)
 - Terraform init/validate + tfsec scan
-- Docker Compose config validation + Trivy scan
+- Docker Compose config validation + Docker Scout quickview (informational) + Trivy scan
 - Kubernetes lint and schema validation
 
 ## Troubleshooting
