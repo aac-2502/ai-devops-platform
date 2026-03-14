@@ -1,10 +1,11 @@
 from rag.vector_store import search
-import os
 import requests
+from core.config import get_settings
 
-OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
-MODEL = os.getenv("OLLAMA_MODEL", "llama3")
-REQUEST_TIMEOUT_SECONDS = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "10"))
+_SETTINGS = get_settings()
+OLLAMA_URL = _SETTINGS.rag_backend_url
+MODEL = _SETTINGS.model_name
+REQUEST_TIMEOUT_SECONDS = _SETTINGS.request_timeout_seconds
 
 
 def _is_openai_compatible_url(url: str) -> bool:
