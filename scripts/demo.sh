@@ -7,7 +7,7 @@ docker rm -f ai-demo >/dev/null 2>&1 || true
 
 echo "Building platform..."
 
-docker build -f docker/Dockerfile -t ai-devops-platform .
+docker build -f infra/docker/Dockerfile -t ai-devops-platform .
 
 echo "Starting container..."
 
