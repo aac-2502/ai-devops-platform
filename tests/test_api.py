@@ -32,3 +32,34 @@ def test_infer_endpoint_returns_prompt_and_response(monkeypatch):
 
     assert body["prompt"] == payload["prompt"]
     assert isinstance(body["response"], str)
+    
+def test_metrics_endpoint_returns_metrics():
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "text/plain" in response.headers["content-type"]
+    assert "inference_latency_seconds" in response.text
+    assert "health_requests_created" in response.text
+
+
+def test_rag_endpoint(monkeypatch):
+
+    def fake_rag(prompt):
+        return "mock response"
+
+    monkeypatch.setattr("api.rag_endpoint.rag", fake_rag)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 200
+
+
+def test_llm_failure(monkeypatch):
+
+    def broken_llm(prompt):
+        raise Exception("LLM down")
+
+    monkeypatch.setattr("api.main.run_llm", broken_llm)
+
+    r = client.post("/infer", json={"prompt": "hello"})
+
+    assert r.status_code == 500
