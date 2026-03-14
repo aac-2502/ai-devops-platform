@@ -32,14 +32,18 @@ spec:
             - name: LLM_URL
               value: "http://llm-service:8000/v1/completions"
             - name: OLLAMA_URL
-              value: "http://ollama:11434/api/generate"
+              value: "http://llm-service:8000/v1/completions"
             - name: OLLAMA_MODEL
-              value: "llama3"
+              value: "meta-llama/Llama-3-8B-Instruct"
             - name: OLLAMA_TIMEOUT_SECONDS
               value: "10"
 
           ports:
             - containerPort: 8000
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
 
           securityContext:
             runAsNonRoot: true
@@ -67,3 +71,7 @@ spec:
               port: 8000
             initialDelaySeconds: 15
             periodSeconds: 20
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
