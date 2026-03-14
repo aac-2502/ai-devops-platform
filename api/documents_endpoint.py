@@ -1,5 +1,8 @@
 from fastapi import APIRouter, UploadFile
-from rag.ingest import ingest_pdf
+try:
+    from rag.ingest import ingest_pdf
+except Exception:
+    ingest_pdf = None
 
 router = APIRouter()
 
@@ -10,6 +13,9 @@ async def upload_document(file: UploadFile):
 
     with open(path, "wb") as f:
         f.write(await file.read())
+
+    if ingest_pdf is None:
+        return {"error": "PDF ingestion not available"}
 
     ingest_pdf(path)
 
