@@ -3,7 +3,7 @@ services:
   api:
     build:
       context: .
-      dockerfile: docker/Dockerfile
+      dockerfile: infra/docker/Dockerfile
     container_name: ai-devops-api
     ports:
       - "8000:8000"
