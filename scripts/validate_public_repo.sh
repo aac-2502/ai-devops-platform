@@ -39,17 +39,38 @@ if git grep -nE '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35}|xox
 fi
 
 echo "[check] Internal endpoint patterns"
-if git grep -nE '(https?://[^ ]*\.(corp|internal|local)(/|$)|https?://(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)|\b[a-zA-Z0-9._-]+\.internal\b)' -- . ':!terraform/.terraform/**' >/tmp/internal_hits.txt; then
+git grep -nE '(https?://[^ ]*\.(corp|internal|local)(/|$)|https?://(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)|\b[a-zA-Z0-9._-]+\.internal\b)' -- . ':!terraform/.terraform/**' \
+  | grep -vE 'host\.docker\.internal' \
+  >/tmp/internal_hits.txt || true
+if [[ -s /tmp/internal_hits.txt ]]; then
   echo "ERROR: Potential internal endpoint detected"
   cat /tmp/internal_hits.txt
   exit 1
 fi
 
 echo "[check] Python syntax"
-python -m py_compile $(git ls-files "*.py")
+if command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN="python3"
+elif command -v python >/dev/null 2>&1; then
+  PYTHON_BIN="python"
+else
+  echo "ERROR: python/python3 not found in PATH"
+  exit 1
+fi
+
+"$PYTHON_BIN" -m py_compile $(git ls-files "*.py")
 
 echo "[check] Terraform validation"
-terraform -chdir=terraform init -backend=false -input=false -no-color >/dev/null
-terraform -chdir=terraform validate -no-color >/dev/null
+if [[ -d "terraform" ]]; then
+  TF_DIR="terraform"
+elif [[ -d "infra/terraform" ]]; then
+  TF_DIR="infra/terraform"
+else
+  echo "ERROR: Terraform directory not found (expected terraform/ or infra/terraform/)"
+  exit 1
+fi
+
+terraform -chdir="$TF_DIR" init -backend=false -input=false -no-color >/dev/null
+terraform -chdir="$TF_DIR" validate -no-color >/dev/null
 
 echo "All public repo checks passed"

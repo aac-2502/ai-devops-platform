@@ -46,7 +46,7 @@ def test_rag_endpoint(monkeypatch):
     def fake_rag(prompt):
         return "mock response"
 
-    monkeypatch.setattr("api.rag_endpoint.rag", fake_rag)
+    monkeypatch.setattr("api.rag_endpoint.query_rag", fake_rag)
 
     r = client.post("/rag", json={"prompt": "hello"})
 
@@ -59,7 +59,10 @@ def test_chat_endpoint_rejects_empty_messages():
 
 
 def test_rag_endpoint_returns_503_when_unavailable(monkeypatch):
-    monkeypatch.setattr("api.rag_endpoint.rag", None)
+    def unavailable_rag(_prompt):
+        raise RuntimeError("RAG feature not available")
+
+    monkeypatch.setattr("api.rag_endpoint.query_rag", unavailable_rag)
 
     r = client.post("/rag", json={"prompt": "hello"})
 
@@ -71,7 +74,7 @@ def test_rag_endpoint_returns_503_when_backend_fails(monkeypatch):
     def broken_rag(_prompt):
         raise RuntimeError("backend timeout")
 
-    monkeypatch.setattr("api.rag_endpoint.rag", broken_rag)
+    monkeypatch.setattr("api.rag_endpoint.query_rag", broken_rag)
 
     r = client.post("/rag", json={"prompt": "hello"})
 

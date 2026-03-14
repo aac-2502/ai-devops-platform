@@ -1,10 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-
-try:
-    from rag.rag_pipeline import rag
-except Exception:
-    rag = None
+from services.rag_service import query_rag
 
 router = APIRouter()
 
@@ -15,19 +11,19 @@ class RagRequest(BaseModel):
 
 @router.post("/rag")
 def rag_query(req: RagRequest):
-
-    if rag is None:
-        raise HTTPException(
-            status_code=503,
-            detail="RAG feature not available"
+    try:
+        response = query_rag(req.prompt)
+    except RuntimeError as exc:
+        error_text = str(exc)
+        detail = (
+            "RAG feature not available"
+            if error_text == "RAG feature not available"
+            else f"RAG backend unavailable: {error_text}"
         )
 
-    try:
-        response = rag(req.prompt)
-    except RuntimeError as exc:
         raise HTTPException(
             status_code=503,
-            detail=f"RAG backend unavailable: {exc}"
+            detail=detail
         ) from exc
 
     return {

@@ -1,6 +1,6 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from api.llm_gateway import infer
+from services.chat_service import generate_chat_completion
 
 router = APIRouter()
 
@@ -13,18 +13,7 @@ class ChatRequest(BaseModel):
 
 @router.post("/chat")
 def chat(req: ChatRequest):
-
-    last_message = req.messages[-1].content
-
-    response = infer(last_message)
-
-    return {
-        "choices": [
-            {
-                "message": {
-                    "role": "assistant",
-                    "content": response
-                }
-            }
-        ]
-    }
+    try:
+        return generate_chat_completion(req.messages)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

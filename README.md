@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/github/license/aac-2502/ai-devops-platform)
 ![Python](https://img.shields.io/badge/python-3.10+-blue)
 
-Reference architecture for deploying AI inference services with modern DevOps practices.
+AI platform delivery accelerator to go from AI prototype to paid pilot in days, with a production-minded baseline.
 
 ## Table Of Contents
 
@@ -46,7 +46,9 @@ Reference architecture for deploying AI inference services with modern DevOps pr
 
 ## What This Project Is
 
-This repository demonstrates a lightweight AI inference platform with:
+This repository is a commercial-ready delivery baseline for teams that need to validate an AI use case fast and de-risk production adoption.
+
+It includes:
 
 - FastAPI inference API
 - Docker containerization
@@ -54,6 +56,12 @@ This repository demonstrates a lightweight AI inference platform with:
 - Terraform baseline infrastructure (AWS VPC)
 - Prometheus metrics endpoint
 - GitHub Actions CI checks
+
+Primary use:
+
+- run technical assessments
+- deliver launch sprints
+- execute KPI-driven pilots
 
 ## Platform Capabilities
 
@@ -93,6 +101,20 @@ Not included yet:
 - full EKS provisioning
 - advanced rollout strategies
 - distributed inference autoscaling architecture
+
+## Commercial Positioning
+
+Use this project as a services accelerator, not as a finished multi-tenant SaaS product.
+
+- `Assessment (1 week)`: architecture, risk, and delivery roadmap
+- `Launch Sprint (2 weeks)`: hardening, CI, and reproducible delivery baseline
+- `Pilot (4 weeks)`: one business use case with measurable KPI outcomes
+
+Commercial artifacts are available in:
+
+- `docs/PRICING.md`
+- `docs/PILOT_SOW_TEMPLATE.md`
+- `docs/DEMO_SCRIPT.md`
 
 ## First 5 Minutes
 
