@@ -13,6 +13,7 @@ COPY api ./api
 COPY core ./core
 COPY rag ./rag
 COPY services ./services
+COPY VERSION ./VERSION
 
 EXPOSE 8000
 
