@@ -8,6 +8,7 @@ except Exception:
 
 router = APIRouter()
 
+
 class RagRequest(BaseModel):
     prompt: str
 
@@ -20,8 +21,14 @@ def rag_query(req: RagRequest):
             status_code=503,
             detail="RAG feature not available"
         )
-    
-    response = rag(req.prompt)
+
+    try:
+        response = rag(req.prompt)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"RAG backend unavailable: {exc}"
+        ) from exc
 
     return {
         "prompt": req.prompt,

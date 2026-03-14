@@ -67,6 +67,18 @@ def test_rag_endpoint_returns_503_when_unavailable(monkeypatch):
     assert r.json()["detail"] == "RAG feature not available"
 
 
+def test_rag_endpoint_returns_503_when_backend_fails(monkeypatch):
+    def broken_rag(_prompt):
+        raise RuntimeError("backend timeout")
+
+    monkeypatch.setattr("api.rag_endpoint.rag", broken_rag)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 503
+    assert "RAG backend unavailable" in r.json()["detail"]
+
+
 def test_documents_endpoint_returns_503_when_unavailable(monkeypatch):
     monkeypatch.setattr("api.documents_endpoint.ingest_pdf", None)
 
