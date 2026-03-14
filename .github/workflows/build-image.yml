@@ -18,4 +18,4 @@ jobs:
 
       - name: Build Docker
         run: |
-          docker build -f docker/Dockerfile -t ai-devops-platform .
+          docker build -f infra/docker/Dockerfile -t ai-devops-platform .
