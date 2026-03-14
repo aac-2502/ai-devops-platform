@@ -1,9 +1,13 @@
-FROM python:3.10.14-slim
+FROM python:3.10-slim-bookworm
 WORKDIR /app
 COPY api/requirements.txt api/requirements_rag.txt ./
 RUN apt-get update && apt-get upgrade -y \
+    && apt-get install -y --no-install-recommends gcc build-essential libffi-dev \
     && pip install --upgrade pip \
+    && pip install --upgrade setuptools wheel \
     && pip install -r requirements.txt -r requirements_rag.txt \
+    && apt-get remove -y gcc build-essential libffi-dev \
+    && apt-get autoremove -y \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY api ./api
 COPY rag ./rag
