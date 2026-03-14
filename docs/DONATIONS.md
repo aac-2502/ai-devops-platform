@@ -13,9 +13,9 @@ If you want to support this project, you can send USDT donations using the addre
 
 | Network | Token Standard | Address |
 | --- | --- | --- |
-| Ethereum | ERC20 | `PASTE_YOUR_ERC20_USDT_ADDRESS_HERE` |
-| Tron | TRC20 | `PASTE_YOUR_TRC20_USDT_ADDRESS_HERE` |
-| BNB Smart Chain | BEP20 | `PASTE_YOUR_BEP20_USDT_ADDRESS_HERE` |
+| Ethereum | ERC20 | `0x340536ca56d7074bfc3403e1ac33a517259f896d` |
+| Tron | TRC20 | `TFkT23nhNKu57udhCYREyQvxb2QbU5WvfK` |
+| BNB Smart Chain | BEP20 | `0x340536ca56d7074bfc3403e1ac33a517259f896d` |
 
 ## Verification
 
