@@ -26,7 +26,7 @@ spec:
 
       containers:
         - name: ai-api
-          image: ai-devops-platform:v0.3.0
+          image: ai-devops-platform:v0.4.0
 
           env:
             - name: LLM_URL
@@ -37,6 +37,8 @@ spec:
               value: "meta-llama/Llama-3-8B-Instruct"
             - name: OLLAMA_TIMEOUT_SECONDS
               value: "10"
+            - name: LLM_STRICT
+              value: "true"
 
           ports:
             - containerPort: 8000
