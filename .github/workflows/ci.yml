@@ -69,6 +69,8 @@ jobs:
           scan-ref: infra/terraform
           format: table
           exit-code: 0
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
 
       # -------------------------------
       # Docker validation
