@@ -15,10 +15,15 @@ docker run -d -p 8000:8000 --name ai-demo ai-devops-platform
 
 echo "Waiting for API..."
 
-sleep 3
+for i in {1..20}; do
+	if curl -sf http://localhost:8000/ >/dev/null; then
+		break
+	fi
+	sleep 1
+done
 
 echo "Health check:"
-curl http://localhost:8000
+curl -f http://localhost:8000/
 
 echo ""
 echo "Inference test:"
