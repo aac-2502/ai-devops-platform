@@ -466,6 +466,21 @@ Fix:
 ./.venv/bin/python -m pytest -q
 ```
 
+### `Docker build fails with [Errno 28] No space left on device`
+
+Symptom: image build fails while installing Python dependencies.
+Cause: heavy ML dependencies (especially `torch`) and pip cache growth can exhaust disk on CI runners.
+Fix:
+
+```bash
+docker build -f infra/docker/Dockerfile -t ai-devops-platform .
+```
+
+Notes:
+
+- The Dockerfile uses `pip --no-cache-dir` to reduce layer size.
+- `api/requirements_rag.txt` pins Linux Torch to CPU wheel (`torch==2.6.0+cpu`) to avoid pulling CUDA packages.
+
 ## Security Note
 
 This repository is an MVP baseline and is not production hardened yet.

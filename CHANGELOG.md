@@ -16,6 +16,7 @@ The format is based on Keep a Changelog and this project uses Semantic Versionin
 - Kubernetes deployment image tag and runtime settings for v0.4.0 readiness
 - CI container security scanning workflow updates (Docker Scout quickview informational step + Trivy)
 - CI resilience improvement for Trivy IaC scan to avoid release-blocking failures caused by scanner setup issues
+- Docker build reliability improvements for constrained CI runners (`pip --no-cache-dir`, CPU-only Torch pin on Linux)
 
 ## [0.3.1] - 2026-03-14
 
