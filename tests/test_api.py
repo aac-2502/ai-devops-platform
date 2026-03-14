@@ -102,3 +102,47 @@ def test_llm_failure(monkeypatch):
     r = client.post("/infer", json={"prompt": "hello"})
 
     assert r.status_code == 500
+
+
+def test_llm_gateway_returns_fallback_when_not_strict(monkeypatch):
+    from api import llm_gateway
+
+    class Settings:
+        llm_url = "http://fake-llm"
+        model_name = "llama3"
+        request_timeout_seconds = 1.0
+        llm_strict = False
+
+    monkeypatch.setattr("api.llm_gateway.get_settings", lambda: Settings())
+
+    def fail_post(*args, **kwargs):
+        raise Exception("network down")
+
+    monkeypatch.setattr("api.llm_gateway.requests.post", fail_post)
+
+    result = llm_gateway.infer("hello")
+
+    assert result == "Fallback mock response: hello"
+
+
+def test_llm_gateway_raises_when_strict(monkeypatch):
+    from api import llm_gateway
+
+    class Settings:
+        llm_url = "http://fake-llm"
+        model_name = "llama3"
+        request_timeout_seconds = 1.0
+        llm_strict = True
+
+    monkeypatch.setattr("api.llm_gateway.get_settings", lambda: Settings())
+
+    def fail_post(*args, **kwargs):
+        raise Exception("network down")
+
+    monkeypatch.setattr("api.llm_gateway.requests.post", fail_post)
+
+    try:
+        llm_gateway.infer("hello")
+        assert False, "Expected RuntimeError in strict mode"
+    except RuntimeError as exc:
+        assert "LLM backend error" in str(exc)
