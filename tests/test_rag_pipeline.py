@@ -41,6 +41,26 @@ def test_rag_pipeline_returns_response_and_uses_timeout(monkeypatch):
     assert called["timeout"] == rag_pipeline.REQUEST_TIMEOUT_SECONDS
 
 
+def test_rag_pipeline_supports_openai_compatible_choices(monkeypatch):
+    monkeypatch.setattr("rag.rag_pipeline.search", lambda prompt: ["context"])
+    monkeypatch.setattr(
+        "rag.rag_pipeline.OLLAMA_URL",
+        "http://llm-service:8000/v1/completions",
+    )
+
+    def fake_post(url, json, timeout):
+        assert json["model"] == rag_pipeline.MODEL
+        assert "max_tokens" in json
+        assert "stream" not in json
+        return FakeResponse({"choices": [{"text": "from vllm"}]})
+
+    monkeypatch.setattr("rag.rag_pipeline.requests.post", fake_post)
+
+    result = rag_pipeline.rag("hello")
+
+    assert result == "from vllm"
+
+
 def test_rag_pipeline_raises_runtime_error_on_http_failure(monkeypatch):
     monkeypatch.setattr("rag.rag_pipeline.search", lambda prompt: ["context"])
 
@@ -60,5 +80,5 @@ def test_rag_pipeline_raises_runtime_error_on_missing_response_field(monkeypatch
         lambda url, json, timeout: FakeResponse({}),
     )
 
-    with pytest.raises(RuntimeError, match="missing 'response' field"):
+    with pytest.raises(RuntimeError, match="missing 'response' or OpenAI-compatible 'choices'"):
         rag_pipeline.rag("hello")

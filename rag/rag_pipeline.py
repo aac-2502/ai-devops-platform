@@ -7,6 +7,49 @@ MODEL = os.getenv("OLLAMA_MODEL", "llama3")
 REQUEST_TIMEOUT_SECONDS = float(os.getenv("OLLAMA_TIMEOUT_SECONDS", "10"))
 
 
+def _is_openai_compatible_url(url: str) -> bool:
+    return "/v1/completions" in url
+
+
+def _build_payload(augmented_prompt: str) -> dict:
+    if _is_openai_compatible_url(OLLAMA_URL):
+        return {
+            "model": MODEL,
+            "prompt": augmented_prompt,
+            "max_tokens": 256,
+        }
+
+    return {
+        "model": MODEL,
+        "prompt": augmented_prompt,
+        "stream": False,
+    }
+
+
+def _extract_response(payload: dict) -> str:
+    result = payload.get("response")
+    if isinstance(result, str) and result:
+        return result
+
+    choices = payload.get("choices")
+    if isinstance(choices, list) and choices:
+        first = choices[0]
+        if isinstance(first, dict):
+            text = first.get("text")
+            if isinstance(text, str) and text.strip():
+                return text.strip()
+
+            message = first.get("message")
+            if isinstance(message, dict):
+                content = message.get("content")
+                if isinstance(content, str) and content.strip():
+                    return content.strip()
+
+    raise RuntimeError(
+        "RAG backend response missing 'response' or OpenAI-compatible 'choices' field"
+    )
+
+
 def rag(prompt: str):
 
     context = search(prompt)
@@ -24,11 +67,7 @@ def rag(prompt: str):
     try:
         response = requests.post(
             OLLAMA_URL,
-            json={
-                "model": MODEL,
-                "prompt": augmented_prompt,
-                "stream": False
-            },
+            json=_build_payload(augmented_prompt),
             timeout=REQUEST_TIMEOUT_SECONDS,
         )
         response.raise_for_status()
@@ -38,9 +77,4 @@ def rag(prompt: str):
     except ValueError as exc:
         raise RuntimeError("RAG backend returned invalid JSON") from exc
 
-    result = payload.get("response")
-
-    if not isinstance(result, str) or not result:
-        raise RuntimeError("RAG backend response missing 'response' field")
-
-    return result
+    return _extract_response(payload)
