@@ -27,6 +27,9 @@ Reference architecture for deploying AI inference services with modern DevOps pr
   - [API Endpoints](#api-endpoints)
     - [`GET /`](#get-)
     - [`POST /infer`](#post-infer)
+    - [`POST /chat`](#post-chat)
+    - [`POST /rag`](#post-rag)
+    - [`POST /documents`](#post-documents)
     - [`GET /metrics`](#get-metrics)
   - [Kubernetes Deployment](#kubernetes-deployment)
   - [Terraform (AWS Baseline)](#terraform-aws-baseline)
@@ -58,6 +61,9 @@ This repository demonstrates an AI inference platform architecture with:
 
 - API gateway for LLM inference
 - pluggable LLM provider abstraction
+- chat endpoint for multi-message prompts
+- retrieval-augmented generation (RAG) endpoint
+- document ingestion endpoint for indexing source material
 - containerized deployment model
 - Kubernetes scaling primitives
 - Prometheus metrics exposure
@@ -69,14 +75,12 @@ This architecture can be extended for:
 - vLLM inference clusters
 - GPU inference nodes
 - multi-provider LLM routing
-- RAG pipelines
 - autoscaling inference workloads
-- 
 ## Current Scope (MVP)
 
 Included now:
 
-- FastAPI endpoints for health, inference, and metrics
+- FastAPI endpoints for health, inference, chat, RAG, documents, and metrics
 - LLM call abstraction with mock-first behavior
 - Docker image build and local compose run
 - Kubernetes deployment/service/HPA manifests
@@ -220,14 +224,18 @@ For local development and validation:
 
 ## Configuration
 
-Runtime settings are currently minimal:
+Runtime settings:
 
 - `LLM_URL`: Optional URL for external LLM gateway integration.
+- `OLLAMA_URL`: RAG backend URL (defaults to local Ollama API endpoint).
+- `OLLAMA_MODEL`: Model name used by the RAG pipeline.
+- `OLLAMA_TIMEOUT_SECONDS`: Timeout for RAG backend requests.
 
 Notes:
 
-- In `docker-compose.yml`, `LLM_URL` is set but empty by default.
-- Current runtime behavior is mock-first, suitable for MVP demos and local testing.
+- In `docker-compose.yml`, `LLM_URL` stays empty by default to preserve mock-first inference behavior.
+- `docker-compose.yml` defines `OLLAMA_*` variables pointing to `host.docker.internal`, so you can use a host Ollama process for local RAG testing.
+- In Kubernetes, RAG variables are wired to `llm-service`.
 
 ## Quick Start (Docker + Make)
 
@@ -325,6 +333,35 @@ Example response:
 	"prompt": "Explain DevOps in one sentence",
 	"response": "Mock response: Explain DevOps in one sentence"
 }
+```
+
+### `POST /chat`
+
+Chat completion endpoint.
+
+```bash
+curl -X POST http://localhost:8000/chat \
+  -H "Content-Type: application/json" \
+  -d '{"messages":[{"role":"user","content":"Hola"}]}'
+```
+
+### `POST /rag`
+
+RAG query endpoint.
+
+```bash
+curl -X POST http://localhost:8000/rag \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"Explain what this platform does"}'
+```
+
+### `POST /documents`
+
+Document ingestion endpoint.
+
+```bash
+curl -X POST http://localhost:8000/documents \
+  -F "file=@./sample.pdf"
 ```
 
 ### `GET /metrics`
