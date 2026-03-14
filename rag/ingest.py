@@ -1,26 +1,29 @@
+import importlib
+
+
 try:
-    import pdfplumber
+    pdfplumber = importlib.import_module("pdfplumber")
 except ImportError:
     pdfplumber = None
 
-from rag.embeddings import embed
-from rag.vector_store import index
-import numpy as np
+from rag.vector_store import add_documents
 
 
 def ingest_pdf(path):
 
     if pdfplumber is None:
-        raise RuntimeError("pdfplumber not installed. Install with: pip install pdfplumber")
+        raise RuntimeError("pdfplumber not installed. Install api/requirements_rag.txt")
 
     text = ""
 
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
-            text += page.extract_text()
+            page_text = page.extract_text() or ""
+            text += page_text
 
-    chunks = text.split("\n\n")
+    chunks = [chunk.strip() for chunk in text.split("\n\n") if chunk.strip()]
 
-    vectors = np.array([embed(chunk) for chunk in chunks]).astype("float32")
+    if not chunks:
+        return 0
 
-    index.add(vectors)
+    return add_documents(chunks)
