@@ -4,16 +4,29 @@ from pydantic import BaseModel
 from fastapi.responses import Response
 from prometheus_client import generate_latest
 from api.metrics import INFERENCE_COUNTER, INFERENCE_LATENCY, HEALTH_COUNTER
+
 import time
+
+app = FastAPI()
+
+try:
+    from api.rag_endpoint import router as rag_router
+    app.include_router(rag_router)
+except ImportError:
+    pass
+
+try:
+    from api.chat_endpoint import router as chat_router
+    app.include_router(chat_router)
+except ImportError:
+    pass
 
 
 try:
     from api.llm_gateway import infer as run_llm
 except ImportError:
     from .llm_client import run_llm
-
-app = FastAPI()
-
+    
 class PromptRequest(BaseModel):
     prompt: str
 
