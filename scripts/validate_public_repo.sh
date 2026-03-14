@@ -24,6 +24,10 @@ for file in "${required_files[@]}"; do
   fi
 done
 
+echo "[check] License register"
+chmod +x scripts/check_license_register.sh
+./scripts/check_license_register.sh
+
 echo "[check] No tracked .env files"
 if git ls-files | grep -Eq '(^|/)\.env(\.|$)'; then
   echo "ERROR: Tracked .env file detected"
@@ -37,6 +41,10 @@ if git grep -nE '(AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35}|xox
   cat /tmp/secret_hits.txt
   exit 1
 fi
+
+echo "[check] Secret history"
+chmod +x scripts/scan_secrets_history.sh
+./scripts/scan_secrets_history.sh
 
 echo "[check] Internal endpoint patterns"
 git grep -nE '(https?://[^ ]*\.(corp|internal|local)(/|$)|https?://(10\.|172\.(1[6-9]|2[0-9]|3[0-1])\.|192\.168\.)|\b[a-zA-Z0-9._-]+\.internal\b)' -- . ':!terraform/.terraform/**' \
