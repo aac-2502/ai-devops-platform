@@ -1,26 +1,27 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
-
 from fastapi.responses import Response
+from pydantic import BaseModel
+import time
+
 from prometheus_client import generate_latest
 from api.metrics import INFERENCE_COUNTER, INFERENCE_LATENCY, HEALTH_COUNTER
 
-import time
+from api.chat_endpoint import router as chat_router
+from api.rag_endpoint import router as rag_router
+from api.documents_endpoint import router as docs_router
 
-app = FastAPI()
+from api.llm_gateway import infer as run_llm
 
-try:
-    from api.rag_endpoint import router as rag_router
-    app.include_router(rag_router)
-except ImportError:
-    pass
 
-try:
-    from api.chat_endpoint import router as chat_router
-    app.include_router(chat_router)
-except ImportError:
-    pass
+app = FastAPI(
+    title="AI DevOps Platform",
+    version="0.1.0"
+)
 
+# register routers
+app.include_router(chat_router)
+app.include_router(rag_router)
+app.include_router(docs_router)
 
 try:
     from api.llm_gateway import infer as run_llm

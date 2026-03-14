@@ -1,10 +1,17 @@
-import pdfplumber
+try:
+    import pdfplumber
+except ImportError:
+    pdfplumber = None
+
 from rag.embeddings import embed
 from rag.vector_store import index
 import numpy as np
 
 
 def ingest_pdf(path):
+
+    if pdfplumber is None:
+        raise RuntimeError("pdfplumber not installed. Install with: pip install pdfplumber")
 
     text = ""
 
