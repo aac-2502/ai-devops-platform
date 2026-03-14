@@ -10,7 +10,9 @@ RUN apt-get update && apt-get upgrade -y \
     && apt-get autoremove -y \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY api ./api
+COPY core ./core
 COPY rag ./rag
+COPY services ./services
 
 EXPOSE 8000
 
