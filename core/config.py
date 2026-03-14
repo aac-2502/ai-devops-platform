@@ -21,6 +21,7 @@ class Settings:
     rag_backend_url: str
     model_name: str
     request_timeout_seconds: float
+    llm_strict: bool
 
 
 @lru_cache(maxsize=1)
@@ -32,4 +33,5 @@ def get_settings() -> Settings:
         rag_backend_url=os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate"),
         model_name=model_name,
         request_timeout_seconds=_env_float("OLLAMA_TIMEOUT_SECONDS", 10.0),
+        llm_strict=os.getenv("LLM_STRICT", "false").lower() == "true",
     )
