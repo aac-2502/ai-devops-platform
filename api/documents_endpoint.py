@@ -1,4 +1,4 @@
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, HTTPException, UploadFile
 try:
     from rag.ingest import ingest_pdf
 except Exception:
@@ -15,7 +15,10 @@ async def upload_document(file: UploadFile):
         f.write(await file.read())
 
     if ingest_pdf is None:
-        return {"error": "PDF ingestion not available"}
+        raise HTTPException(
+            status_code=503,
+            detail="Document ingestion feature not available"
+        )
 
     ingest_pdf(path)
 

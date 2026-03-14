@@ -16,7 +16,7 @@ from api.llm_gateway import infer as run_llm
 
 app = FastAPI(
     title="AI DevOps Platform",
-    version="0.1.0"
+    version="0.3.0"
 )
 
 # register routers

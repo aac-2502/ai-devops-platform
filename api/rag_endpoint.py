@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 try:
@@ -16,7 +16,10 @@ class RagRequest(BaseModel):
 def rag_query(req: RagRequest):
 
     if rag is None:
-        return {"error": "RAG not available"}
+        raise HTTPException(
+            status_code=503,
+            detail="RAG feature not available"
+        )
     
     response = rag(req.prompt)
 

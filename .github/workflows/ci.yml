@@ -53,13 +53,13 @@ jobs:
 
       - name: Validate Terraform
         run: |
-          terraform -chdir=terraform init -backend=false
-          terraform -chdir=terraform validate
+          terraform -chdir=infra/terraform init -backend=false
+          terraform -chdir=infra/terraform validate
 
       - name: Terraform security scan
         uses: aquasecurity/tfsec-action@v1.0.3
         with:
-          working_directory: terraform
+          working_directory: infra/terraform
           soft_fail: true
 
       # -------------------------------
@@ -89,7 +89,7 @@ jobs:
           sudo mv kube-linter /usr/local/bin/
 
       - name: Kubernetes lint
-        run: kube-linter lint k8s/
+        run: kube-linter lint infra/k8s/
 
       - name: Validate Kubernetes manifests
         run: |
@@ -100,4 +100,4 @@ jobs:
             -summary \
             -strict \
             -ignore-missing-schemas \
-            k8s/
+            infra/k8s/

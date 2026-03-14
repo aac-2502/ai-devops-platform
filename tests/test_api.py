@@ -53,6 +53,30 @@ def test_rag_endpoint(monkeypatch):
     assert r.status_code == 200
 
 
+def test_chat_endpoint_rejects_empty_messages():
+    r = client.post("/chat", json={"messages": []})
+    assert r.status_code == 422
+
+
+def test_rag_endpoint_returns_503_when_unavailable(monkeypatch):
+    monkeypatch.setattr("api.rag_endpoint.rag", None)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 503
+    assert r.json()["detail"] == "RAG feature not available"
+
+
+def test_documents_endpoint_returns_503_when_unavailable(monkeypatch):
+    monkeypatch.setattr("api.documents_endpoint.ingest_pdf", None)
+
+    files = {"file": ("sample.txt", b"hello", "text/plain")}
+    r = client.post("/documents", files=files)
+
+    assert r.status_code == 503
+    assert r.json()["detail"] == "Document ingestion feature not available"
+
+
 def test_llm_failure(monkeypatch):
 
     def broken_llm(prompt):

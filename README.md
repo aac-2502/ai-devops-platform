@@ -134,8 +134,8 @@ Prometheus metrics (/metrics)
 Infrastructure layers:
 
 - Containerized API service
-- Kubernetes manifests (`k8s/`)
-- Terraform baseline (`terraform/`)
+- Kubernetes manifests (`infra/k8s/`)
+- Terraform baseline (`infra/terraform/`)
 - GitHub Actions automation (`.github/workflows/`)
 
 ## Project Structure
@@ -154,23 +154,22 @@ api/
 	vector_store.py
 	requirements.txt
 
-docker/
-	Dockerfile
-
-k8s/
-	deployment.yaml
-	deployment-llm.yaml
-	service.yaml
-	service-llm.yaml
-	hpa.yaml
+infra/
+	docker/
+		Dockerfile
+	k8s/
+		deployment.yaml
+		deployment-llm.yaml
+		service.yaml
+		service-llm.yaml
+		hpa.yaml
+	terraform/
+		main.tf
+		variables.tf
+		outputs.tf
 
 observability/
 	prometheus.yaml
-
-terraform/
-	main.tf
-	variables.tf
-	outputs.tf
 
 scripts/
 	bootstrap.sh
@@ -343,7 +342,7 @@ Includes metrics such as request counts and inference latency.
 Apply manifests:
 
 ```bash
-kubectl apply -f k8s/
+kubectl apply -f infra/k8s/
 ```
 
 Apply Prometheus configuration:
@@ -357,9 +356,9 @@ kubectl apply -f observability/prometheus.yaml
 From repository root:
 
 ```bash
-terraform -chdir=terraform init
-terraform -chdir=terraform validate
-terraform -chdir=terraform plan
+terraform -chdir=infra/terraform init
+terraform -chdir=infra/terraform validate
+terraform -chdir=infra/terraform plan
 ```
 
 ## CI Overview
