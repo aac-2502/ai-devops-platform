@@ -32,3 +32,70 @@ def test_infer_endpoint_returns_prompt_and_response(monkeypatch):
 
     assert body["prompt"] == payload["prompt"]
     assert isinstance(body["response"], str)
+    
+def test_metrics_endpoint_returns_metrics():
+    response = client.get("/metrics")
+    assert response.status_code == 200
+    assert "text/plain" in response.headers["content-type"]
+    assert "inference_latency_seconds" in response.text
+    assert "health_requests_created" in response.text
+
+
+def test_rag_endpoint(monkeypatch):
+
+    def fake_rag(prompt):
+        return "mock response"
+
+    monkeypatch.setattr("api.rag_endpoint.rag", fake_rag)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 200
+
+
+def test_chat_endpoint_rejects_empty_messages():
+    r = client.post("/chat", json={"messages": []})
+    assert r.status_code == 422
+
+
+def test_rag_endpoint_returns_503_when_unavailable(monkeypatch):
+    monkeypatch.setattr("api.rag_endpoint.rag", None)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 503
+    assert r.json()["detail"] == "RAG feature not available"
+
+
+def test_rag_endpoint_returns_503_when_backend_fails(monkeypatch):
+    def broken_rag(_prompt):
+        raise RuntimeError("backend timeout")
+
+    monkeypatch.setattr("api.rag_endpoint.rag", broken_rag)
+
+    r = client.post("/rag", json={"prompt": "hello"})
+
+    assert r.status_code == 503
+    assert "RAG backend unavailable" in r.json()["detail"]
+
+
+def test_documents_endpoint_returns_503_when_unavailable(monkeypatch):
+    monkeypatch.setattr("api.documents_endpoint.ingest_pdf", None)
+
+    files = {"file": ("sample.txt", b"hello", "text/plain")}
+    r = client.post("/documents", files=files)
+
+    assert r.status_code == 503
+    assert r.json()["detail"] == "Document ingestion feature not available"
+
+
+def test_llm_failure(monkeypatch):
+
+    def broken_llm(prompt):
+        raise Exception("LLM down")
+
+    monkeypatch.setattr("api.main.run_llm", broken_llm)
+
+    r = client.post("/infer", json={"prompt": "hello"})
+
+    assert r.status_code == 500

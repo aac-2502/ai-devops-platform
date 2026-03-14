@@ -26,10 +26,24 @@ spec:
 
       containers:
         - name: ai-api
-          image: ai-devops-platform:v1.0.0
+          image: ai-devops-platform:v0.3.0
+
+          env:
+            - name: LLM_URL
+              value: "http://llm-service:8000/v1/completions"
+            - name: OLLAMA_URL
+              value: "http://llm-service:8000/v1/completions"
+            - name: OLLAMA_MODEL
+              value: "meta-llama/Llama-3-8B-Instruct"
+            - name: OLLAMA_TIMEOUT_SECONDS
+              value: "10"
 
           ports:
             - containerPort: 8000
+
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
 
           securityContext:
             runAsNonRoot: true
@@ -42,7 +56,7 @@ spec:
               memory: "256Mi"
             limits:
               cpu: "500m"
-              memory: "512Mi"
+              memory: "1Gi"
 
           readinessProbe:
             httpGet:
@@ -57,3 +71,7 @@ spec:
               port: 8000
             initialDelaySeconds: 15
             periodSeconds: 20
+
+      volumes:
+        - name: tmp
+          emptyDir: {}
