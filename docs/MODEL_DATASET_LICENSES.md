@@ -4,7 +4,7 @@ Track all models and datasets used in demos or production-facing examples.
 
 | Name | Type | Source | License | Commercial Use Allowed | Notes |
 | --- | --- | --- | --- | --- | --- |
-| meta-llama/Llama-3-8B-Instruct | Model | Hugging Face | Verify license terms | Pending review | Used in `k8s/deployment-llm.yaml` |
+| meta-llama/Llama-3-8B-Instruct | Model | Hugging Face | Llama 3 Community License | Yes, with conditions | Review Meta license + Acceptable Use Policy obligations before external customer deployments |
 
 ## Process
 
