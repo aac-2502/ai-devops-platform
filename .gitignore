@@ -18,3 +18,5 @@ terraform.rc
 .terraformrc
 
 kubeconform
+
+.claude/settings.local.json
